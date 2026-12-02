@@ -276,9 +276,17 @@
         margin: 0 !important; padding: 0 !important; box-shadow: none !important;
         border: none !important; border-radius: 0 !important; background: #ffffff !important;
       }
-      #pdfPreviewPaperSheet table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+      #pdfPreviewPaperSheet {
+        height: auto !important; max-height: none !important; overflow: visible !important;
+        background: #ffffff !important;
+      }
+      #pdfPreviewPaperSheet table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important;
+        page-break-inside: auto !important; break-inside: auto !important; }
+      #pdfPreviewPaperSheet thead { display: table-header-group !important; }
       #pdfPreviewPaperSheet td, #pdfPreviewPaperSheet th { word-break: break-all; white-space: normal; box-sizing: border-box; }
-      tr, table { page-break-inside: avoid; break-inside: avoid; }
+      #pdfPreviewPaperSheet tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+      #pdfPreviewPaperSheet .pdf-section-title { page-break-after: avoid !important; break-after: avoid !important; }
+      #pdfPreviewPaperSheet #pdfSignatureFooter { page-break-inside: avoid !important; break-inside: avoid !important; }
       @page { size: A4 portrait; margin: 10mm; }
     }
     /* ========== GraphRAG 3D 知识图谱（作用域限定） ========== */
@@ -2811,8 +2819,8 @@
         </button>
       </div>
     </div>
-    <div id="pdfPreviewStage" class="w-full max-w-4xl flex-1 overflow-y-auto bg-slate-800/90 border-x border-b border-slate-700 rounded-b-xl p-4 sm:p-8 flex justify-center">
-      <div id="pdfPreviewPaperSheet" class="text-black" style="width: 780px; min-height: 1100px; background: #ffffff; color: #000000; padding: 28px 34px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; box-sizing: border-box;">
+    <div id="pdfPreviewStage" class="w-full max-w-4xl flex-1 overflow-y-auto bg-slate-800/90 border-x border-b border-slate-700 rounded-b-xl p-4 sm:p-8 pb-10 flex items-start justify-center">
+      <div id="pdfPreviewPaperSheet" class="text-black" style="width: 780px; min-height: 297mm; height: auto !important; overflow: visible !important; background-color: #ffffff !important; color: #000000; padding: 28px 34px 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; box-sizing: border-box;">
         <!-- 由 populateShiftPdfPreviewSheet() 动态填充 -->
       </div>
     </div>
@@ -5362,7 +5370,7 @@
           </tr>
         </table>
 
-        <div style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【一、现场例行巡查记录表 (白班 3 次 / 夜班 5 次)】</div>
+        <div class="pdf-section-title" style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【一、现场例行巡查记录表 (白班 3 次 / 夜班 5 次)】</div>
         <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 11.5px; margin-bottom: 12px; table-layout: fixed;">
           <thead style="background: #f7f7f7;">
             <tr>
@@ -5375,7 +5383,7 @@
           <tbody>${renderPatrolRows()}</tbody>
         </table>
 
-        <div style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【二、班次定时待办与琐事备忘落实情况】</div>
+        <div class="pdf-section-title" style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【二、班次定时待办与琐事备忘落实情况】</div>
         <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 11.5px; margin-bottom: 12px; table-layout: fixed;">
           <thead style="background: #f7f7f7;">
             <tr>
@@ -5387,7 +5395,7 @@
           <tbody>${renderTodoRows()}</tbody>
         </table>
 
-        <div style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【三、本班运行动态流水记事与处置】</div>
+        <div class="pdf-section-title" style="font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #000;">【三、本班运行动态流水记事与处置】</div>
         <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 11px; margin-bottom: 12px; table-layout: fixed;">
           <thead style="background: #f7f7f7;">
             <tr>
@@ -5400,7 +5408,7 @@
           <tbody>${renderLogRows()}</tbody>
         </table>
 
-        <div style="border: 1.5px solid #000; padding: 8px 12px; background: #fafafa; font-size: 11.5px; box-sizing: border-box;">
+        <div id="pdfSignatureFooter" style="border: 1.5px solid #000; padding: 8px 12px; background: #fafafa; font-size: 11.5px; box-sizing: border-box;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 5px; gap: 8px;">
             <div><strong>交班双人签字：</strong> ${escapePdfText(`${ctx.leader || '--'} (值班长)、${ctx.operatorName || '--'} (值班员)、${ctx.student || '--'} (学生)`)}</div>
             <div><strong>接班签章：</strong> ${escapePdfText('周科 (已核验)')}</div>
@@ -5449,6 +5457,179 @@
       modal.classList.remove('flex');
     }
 
+    // ==========================================================
+    // PDF 预分页：html2pdf 是「整页截图后按 A4 切片」，浏览器原生的
+    // thead 跨页重复对它无效。这里先把报表切成若干真实 A4 页，
+    // 表格被拆开时在下一页重新补出表头，并让每页边界与 A4 切片严格对齐，
+    // 既不会出现半页空白，也不会出现内容贴边或白底中断。
+    // ==========================================================
+    const PDF_PAGE_WIDTH_MM = 210;
+    // 每页严格等于 A4 高度，切片边界才能与页面边界精确对齐（不逐页漂移）
+    const PDF_PAGE_HEIGHT_MM = 297;
+    const PDF_PAGE_MARGIN_MM = 10;
+    const PDF_PX_PER_MM = 96 / 25.4;
+
+    function buildPaginatedShiftPdf(sourceSheet, mountEl) {
+      const pageStyle = document.createElement('style');
+      pageStyle.textContent = `
+        .pdf-page { box-sizing: border-box !important; background: #ffffff !important; overflow: hidden !important; }
+        .pdf-page table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important;
+          page-break-inside: auto !important; break-inside: auto !important; }
+        .pdf-page thead { display: table-header-group !important; }
+        .pdf-page tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+        .pdf-page td, .pdf-page th { word-break: break-all !important; white-space: normal !important; box-sizing: border-box !important; }
+        .pdf-page h2, .pdf-page .pdf-section-title { page-break-after: avoid !important; break-after: avoid !important; }
+        .pdf-page #pdfSignatureFooter { page-break-inside: avoid !important; break-inside: avoid !important; }
+      `;
+      mountEl.appendChild(pageStyle);
+
+      const wrapper = document.createElement('div');
+      wrapper.id = 'pdfExportPaginated';
+      wrapper.style.cssText = `width:${PDF_PAGE_WIDTH_MM}mm;margin:0;padding:0;background:#ffffff;background-color:#ffffff;color:#000000;font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:12px;`;
+      mountEl.appendChild(wrapper);
+
+      // 与 A4 对齐：每页 297mm，内容区 297 - 2*10 = 277mm
+      const contentCapacity = (PDF_PAGE_HEIGHT_MM - 2 * PDF_PAGE_MARGIN_MM) * PDF_PX_PER_MM - 2;
+      // 末页收缩到内容实际高度：整份总高必然略小于 N*297mm，避免多余空白页
+
+      let content = null;
+      const startPage = () => {
+        const page = document.createElement('div');
+        page.className = 'pdf-page';
+        page.style.cssText = [
+          `width:${PDF_PAGE_WIDTH_MM}mm`,
+          `height:${PDF_PAGE_HEIGHT_MM}mm`,
+          'box-sizing:border-box',
+          `padding:${PDF_PAGE_MARGIN_MM}mm`,
+          'background:#ffffff',
+          'background-color:#ffffff',
+          'overflow:hidden',
+          'border:none',
+          'box-shadow:none',
+          'margin:0',
+          'color:#000000',
+          'background-color:#ffffff'
+        ].join(';');
+        content = document.createElement('div');
+        content.className = 'pdf-page-content';
+        content.style.cssText = 'width:100%;margin:0;padding:0;';
+        page.appendChild(content);
+        wrapper.appendChild(page);
+      };
+
+      const bottomOf = (el) => el.getBoundingClientRect().bottom - content.getBoundingClientRect().top;
+
+      const makeTable = (spec) => {
+        const table = document.createElement('table');
+        if (spec.styleAttr) table.setAttribute('style', spec.styleAttr);
+        if (spec.thead) table.appendChild(spec.thead.cloneNode(true));
+        const tbody = document.createElement('tbody');
+        table.appendChild(tbody);
+        return { table, tbody };
+      };
+
+      // 签字栏延后到表格填满当前页后再处理，避免它抢先占位造成空白
+      let pendingFooter = null;
+
+      const appendBlock = (node) => {
+        content.appendChild(node);
+        if (bottomOf(node) > contentCapacity && content.children.length > 1) {
+          content.removeChild(node);
+          startPage();
+          content.appendChild(node);
+        }
+      };
+
+      // 表格逐行填充；跨页时在新页重建表头，表头永远与数据行在一起
+      const appendTable = (sourceTable, titleNode) => {
+        const spec = {
+          styleAttr: sourceTable.getAttribute('style') || '',
+          thead: sourceTable.querySelector('thead'),
+          rows: Array.from(sourceTable.querySelectorAll('tbody tr')).map(row => row.cloneNode(true))
+        };
+
+        if (titleNode) content.appendChild(titleNode);
+        let { table, tbody } = makeTable(spec);
+        content.appendChild(table);
+
+        let index = 0;
+        let budget = contentCapacity;
+        while (index < spec.rows.length) {
+          const row = spec.rows[index].cloneNode(true);
+          tbody.appendChild(row);
+          // 用当前页实际剩余空间判断，而不是固定阈值：
+          // 表头、小节标题、页边距的累计占位都能被自然吸收，避免过早换页
+          if (bottomOf(table) <= budget) {
+            index += 1;
+            continue;
+          }
+          tbody.removeChild(row);
+          if (!tbody.children.length) {
+            // 连表头 + 首行都放不下：小节标题与表格整体迁到新页，避免标题孤悬页尾
+            content.removeChild(table);
+            if (titleNode && titleNode.parentNode === content) content.removeChild(titleNode);
+            startPage();
+            if (titleNode) content.appendChild(titleNode);
+          } else {
+            startPage();
+          }
+          ({ table, tbody } = makeTable(spec));
+          content.appendChild(table);
+        }
+        // 表格结束后再判断签字栏是否还放得下：放不下就让签字栏单独起页，
+        // 绝不把表格最后几行提前挤到下一页（这才是半页空白的根源）
+        if (pendingFooter) {
+          const footer = pendingFooter;
+          pendingFooter = null;
+          appendBlock(footer);
+        }
+      };
+
+      startPage();
+      const blocks = Array.from(sourceSheet.children);
+      for (let i = 0; i < blocks.length; i += 1) {
+        const block = blocks[i];
+        if (block.classList && block.classList.contains('pdf-section-title')) {
+          const titleNode = block.cloneNode(true);
+          const next = blocks[i + 1];
+          if (next && next.tagName === 'TABLE') {
+            i += 1;
+            appendTable(next, titleNode);
+          } else {
+            appendBlock(titleNode);
+          }
+          continue;
+        }
+        if (block.tagName === 'TABLE' && block.querySelector('tbody')) {
+          appendTable(block, null);
+          continue;
+        }
+        const node = block.cloneNode(true);
+        if (node.id === 'pdfSignatureFooter') {
+          node.classList.add('pdf-no-break');
+          pendingFooter = node;
+          continue;
+        }
+        appendBlock(node);
+      }
+
+      if (pendingFooter) {
+        const footer = pendingFooter;
+        pendingFooter = null;
+        appendBlock(footer);
+      }
+
+      // 末页高度自适应：既保证前 N-1 页与 A4 切片严格对齐，
+      // 又让整份总高度落在 N*297mm 以内，不产生尾部空白页。
+      const pages = wrapper.querySelectorAll('.pdf-page');
+      const lastPage = pages[pages.length - 1];
+      if (lastPage) {
+        lastPage.style.height = 'auto';
+        lastPage.style.minHeight = '0';
+      }
+      return wrapper;
+    }
+
     function confirmDownloadShiftPdf() {
       if (!isCurrentDutyView() && !canAccessHistoryShift()) {
         showToast('⚠️ 权限拦截：历史日期的值班记录仅允许系统管理员预览与导出！');
@@ -5478,50 +5659,19 @@
       loadingMask.innerHTML = '<div style="margin-bottom: 8px; font-size: 24px;">📄</div><div>正在生成标准 A4 排版 PDF，请稍候...</div>';
       document.body.appendChild(loadingMask);
 
-      // 2. 深克隆预览纸张，剥离 flex/margin:auto 造成的负向坐标偏移
-      //    纸张本身按 210mm（标准 A4 宽度）排版，10mm 页边距内建为 padding，
-      //    这样 html2pdf 的 margin 必须为 0，否则会插入 .html2pdf__container 内边距，
-      //    导致画布从 x:0 起裁却漏掉左侧 15.9px（PDF 左偏、左半被切）。
-      const clone = previewPaper.cloneNode(true);
-      clone.id = 'pdfExportClonePaper';
-      clone.removeAttribute('class');
-      clone.style.cssText = [
-        'width: 210mm !important',
-        'max-width: 210mm !important',
-        'min-width: 210mm !important',
-        'margin: 0 !important',
-        'padding: 10mm !important',
-        'background: #ffffff !important',
-        'color: #0f172a !important',
-        'box-shadow: none !important',
-        'border: none !important',
-        'border-radius: 0 !important',
-        'transform: none !important',
-        'position: static !important',
-        'left: auto !important',
-        'top: auto !important',
-        'box-sizing: border-box !important',
-        'font-family: \'PingFang SC\', \'Microsoft YaHei\', sans-serif !important'
-      ].join('; ');
-
-      // 3. 克隆体内表格严格 100% 等宽自适应，避免列宽撑破 A4 边界
-      clone.querySelectorAll('table').forEach(tbl => {
-        tbl.style.width = '100%';
-        tbl.style.tableLayout = 'fixed';
-        tbl.style.borderCollapse = 'collapse';
-      });
-      clone.querySelectorAll('td, th').forEach(cell => {
-        cell.style.wordBreak = 'break-all';
-        cell.style.whiteSpace = 'normal';
-        cell.style.boxSizing = 'border-box';
-      });
-
-      // 4. 挂载到紧贴视口左上角 (0,0) 的独立舞台
+      // 2. 预分页：把报表切分为若干真实 A4 页（每页 297mm），
+      //    表格跨页处自动补表头。这样既消除「整表被推到下一页」的半页空白，
+      //    也不会出现 html2pdf 整页截图切片时表头丢失的问题。
       const staging = document.createElement('div');
       staging.id = 'pdfExportStaging';
-      staging.style.cssText = 'position: fixed; top: 0; left: 0; width: 210mm; margin: 0; padding: 0; background: #ffffff; z-index: 99998; pointer-events: none; overflow: visible;';
-      staging.appendChild(clone);
+      staging.style.cssText = 'position: fixed; top: 0; left: 0; width: 210mm; height: auto; margin: 0; padding: 0; background: #ffffff; border: none; box-shadow: none; outline: none; z-index: 99998; pointer-events: none; overflow: visible;';
       document.body.appendChild(staging);
+
+      // 先挂载再测量，保证预分页拿到的是最终布局（字体、宽度都已收敛）
+      const clone = buildPaginatedShiftPdf(previewPaper, staging);
+      clone.id = 'pdfExportClonePaper';
+      clone.style.cssText += ';height:auto !important;min-height:0 !important;background:#ffffff !important;'
+        + 'background-color:#ffffff !important;overflow:visible !important;border:none !important;box-shadow:none !important;';
 
       const fileName = buildShiftPdfFileName();
       const opt = {
@@ -5546,6 +5696,9 @@
               clonedStage.style.left = '0';
               clonedStage.style.margin = '0';
               clonedStage.style.padding = '0';
+              clonedStage.style.background = '#ffffff';
+              clonedStage.style.border = 'none';
+              clonedStage.style.boxShadow = 'none';
               clonedStage.style.zIndex = '0';
             }
             const clonedPaper = clonedDoc.getElementById('pdfExportClonePaper');
@@ -5554,6 +5707,9 @@
               clonedPaper.style.margin = '0';
               clonedPaper.style.left = 'auto';
               clonedPaper.style.top = 'auto';
+              clonedPaper.style.height = 'auto';
+              clonedPaper.style.minHeight = '0';
+              clonedPaper.style.background = '#ffffff';
               clonedPaper.style.transform = 'none';
             }
             clonedDoc.documentElement.style.background = '#ffffff';
@@ -5562,7 +5718,7 @@
           }
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-no-break'] }
       };
 
       // 让遮罩先完成一次绘制，再开始截图
@@ -5621,9 +5777,14 @@
             box-shadow: none !important; border: none !important; border-radius: 0 !important;
             background: #ffffff !important; color: #000000 !important;
           }
-          #pdfPreviewPaperSheet table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+          #pdfPreviewPaperSheet { height: auto !important; max-height: none !important; overflow: visible !important; background: #ffffff !important; }
+          #pdfPreviewPaperSheet table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important;
+            page-break-inside: auto !important; break-inside: auto !important; }
+          #pdfPreviewPaperSheet thead { display: table-header-group !important; }
           #pdfPreviewPaperSheet td, #pdfPreviewPaperSheet th { word-break: break-all; white-space: normal; box-sizing: border-box; }
-          tr, table { page-break-inside: avoid; break-inside: avoid; }
+          #pdfPreviewPaperSheet tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+          #pdfPreviewPaperSheet .pdf-section-title { page-break-after: avoid !important; break-after: avoid !important; }
+          #pdfPreviewPaperSheet #pdfSignatureFooter { page-break-inside: avoid !important; break-inside: avoid !important; }
         </style></head><body>${sheet.outerHTML}</body></html>`);
       printWindow.document.close();
       const restoreTitle = () => { document.title = originalTitle; };
