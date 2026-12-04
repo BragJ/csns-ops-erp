@@ -1076,10 +1076,15 @@ def todo_dict(todo: ShiftTodo) -> dict:
         "text": todo.content,
         "done": todo.is_done,
         "doneAt": todo.done_at.strftime("%Y-%m-%d %H:%M") if todo.done_at else "",
+        # 历史班次 PDF 回溯需要精确的完成时刻来还原「交班当时」的状态，
+        # 缺失它会退化成按约定时间猜测，导致下一班的签字提前出现在旧报表里
+        "completedAt": iso(todo.done_at),
+        "completed_at": iso(todo.done_at),
         "createdBy": todo.created_by or "",
         "completedBy": todo.completed_by or "",
         "carriedOver": bool(todo.carried_over),
         "createdAt": iso(todo.created_at),
+        "created_at": iso(todo.created_at),
     }
 
 

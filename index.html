@@ -337,6 +337,50 @@
       padding: 0 !important;
       overflow: hidden !important;
     }
+
+    /* ========== 日期 / 时间选择器：暗色原生控件 + 高亮日历按钮 ========== */
+    /* 1. 声明暗色主题，使浏览器原生日期/时间弹窗与控件自动适配深色高对比度模式 */
+    html, body,
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="time"] {
+      color-scheme: dark;
+    }
+
+    /* 2. 强力提亮右侧日历选择器图标，使其呈现醒目的亮青色/纯白色微光按钮 */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      /* 先压成纯黑再反相染青：比 sepia+hue-rotate 更亮更纯，深色底上一眼可见 */
+      filter: brightness(0) invert(84%) sepia(48%) saturate(2000%) hue-rotate(165deg) brightness(1.35);
+      cursor: pointer;
+      opacity: 0.9;
+      padding: 4px;
+      border-radius: 4px;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      transition: all 0.15s ease;
+    }
+
+    /* 鼠标悬停时进一步高亮放大，提供明确的交互反馈 */
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+      background-color: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.75);
+      transform: scale(1.06);
+    }
+
+    /* 禁用态不要伪装成可点击按钮 */
+    input[type="date"]:disabled::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator,
+    input[type="time"]:disabled::-webkit-calendar-picker-indicator {
+      opacity: 0.35;
+      background-color: transparent;
+      border-color: transparent;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
@@ -3732,7 +3776,25 @@
       if (typePicker) typePicker.value = ctx.shiftType;
       updateShiftBannerTime();
       initClock();
+      initDatePickerClickThrough();
     };
+
+    // 点击日期 / 时间输入框任意位置即可呼出原生选择面板
+    // （用事件委托，覆盖运行期动态生成的弹窗内控件）
+    function initDatePickerClickThrough() {
+      document.addEventListener('click', function (e) {
+        const el = e.target;
+        if (!el || el.tagName !== 'INPUT') return;
+        if (el.type !== 'date' && el.type !== 'datetime-local') return;
+        if (el.disabled || el.readOnly) return;
+        if (typeof el.showPicker !== 'function') return;
+        try {
+          el.showPicker();
+        } catch (err) {
+          // 部分浏览器在面板已展开时会抛 NotAllowedError，忽略即可
+        }
+      });
+    }
 
     function setSafeText(id, val) {
       const el = document.getElementById(id);
@@ -5108,6 +5170,132 @@
       return pending.concat(done);
     }
 
+    // ==========================================
+    // 2-2. PDF 专用：班次时间窗口切片与状态还原
+    //   主界面仍按「近一周跨班留存」滚动展示；历史班次报表必须还原
+    //   该班次交班那一刻的真实时间线，否则会出现未来事项穿越、
+    //   接班前已办旧项混入、以及下一班人员的完成签字提前出现。
+    // ==========================================
+    // 解析完整时间字符串：支持 "YYYY-MM-DD HH:mm"、ISO "YYYY-MM-DDTHH:mm:ss"
+    // 以及补全年份的 "MM-DD HH:mm" / "HH:mm"（按 UTC+8 墙钟折算，与浏览器时区无关）
+    function parseFullDateTimeMs(str, refYear) {
+      if (str === null || str === undefined || str === '') return null;
+      if (typeof str === 'number') return isNaN(str) ? null : str;
+      const raw = String(str).trim().replace(/\//g, '-');
+      if (!raw) return null;
+
+      const fullMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+      if (fullMatch) {
+        const ts = beijingWallToMs(+fullMatch[1], +fullMatch[2], +fullMatch[3],
+          +(fullMatch[4] || 0), +(fullMatch[5] || 0), 0);
+        return isNaN(ts) ? null : ts;
+      }
+
+      const shortMatch = raw.match(/^(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+      if (shortMatch) {
+        const year = Number(refYear) || Number((toBeijingParts() || {}).Y);
+        const ts = beijingWallToMs(year, +shortMatch[1], +shortMatch[2],
+          +(shortMatch[3] || 0), +(shortMatch[4] || 0), 0);
+        return isNaN(ts) ? null : ts;
+      }
+
+      const clockMatch = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (clockMatch) {
+        const p = toBeijingParts() || {};
+        const ts = beijingWallToMs(+p.Y, +p.M, +p.D, +clockMatch[1], +clockMatch[2], +(clockMatch[3] || 0));
+        return isNaN(ts) ? null : ts;
+      }
+
+      const fallback = new Date(raw).getTime();
+      return isNaN(fallback) ? null : fallback;
+    }
+
+    // 指定班次的精确时间窗口：白班 08:00~17:30；夜班 17:30~次日 08:00
+    function getShiftWindowMs(dateStr, shiftType) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!m) return null;
+      const Y = +m[1];
+      const M = +m[2];
+      const D = +m[3];
+      const isNight = shiftType === '夜班' || shiftType === 'night';
+      return isNight
+        ? {
+            startMs: beijingWallToMs(Y, M, D, 17, 30, 0),
+            endMs: beijingWallToMs(Y, M, D + 1, 8, 0, 0)
+          }
+        : {
+            startMs: beijingWallToMs(Y, M, D, 8, 0, 0),
+            endMs: beijingWallToMs(Y, M, D, 17, 30, 0)
+          };
+    }
+
+    // 接班班次（本班之后紧接着的那一班）的值班窗口
+    // 待办只有落在「本班 + 接班班次」这个连续区间内，才属于本班可交接的范围；
+    // 再往后的日期属于更远的班次，不应出现在本班报告里。
+    function getNextShiftWindowMs(dateStr, shiftType) {
+      const window_ = getShiftWindowMs(dateStr, shiftType);
+      if (!window_) return null;
+      const isNight = shiftType === '夜班' || shiftType === 'night';
+      // 夜班之后是次日白班 08:00~17:30；白班之后是当晚夜班 17:30~次日 08:00
+      return isNight
+        ? { startMs: window_.endMs, endMs: window_.endMs + 9.5 * 3600 * 1000 }
+        : { startMs: window_.endMs, endMs: window_.endMs + 14.5 * 3600 * 1000 };
+    }
+
+    // 获取指定班次（dateStr: "YYYY-MM-DD", shiftType: "白班"|"夜班"）对应的待办切片
+    function getShiftScopedTodosForPdf(dateStr, shiftType) {
+      const window_ = getShiftWindowMs(dateStr, shiftType);
+      if (!window_) return [];
+      const { startMs: shiftStartMs, endMs: shiftEndMs } = window_;
+      // 未来事项的截止点：接班班次的值班结束时刻。
+      // 数据库里历史 created_at 可能被迁移回填成「录入时刻」，仅凭 created_at 无法
+      // 拦住 11-28 19:00 / 11-29 09:00 这类远超本班交接范围的远期任务。
+      const nextWindow = getNextShiftWindowMs(dateStr, shiftType);
+      const futureCapMs = nextWindow ? nextWindow.endMs : shiftEndMs;
+      const refYear = Number(String(dateStr).slice(0, 4));
+
+      return (shiftTodos || [])
+        .map(item => {
+          if (!item) return null;
+          const targetMs = parseFullDateTimeMs(item.time || item.target_time || item.dueAt || item.due_at, refYear);
+          const createdMs = parseFullDateTimeMs(item.createdAt || item.created_at, refYear);
+          const completedMs = parseFullDateTimeMs(
+            item.completedAt || item.completed_at || item.doneAt || item.done_at, refYear);
+
+          const bornMs = createdMs || targetMs;
+          const isDone = item.status === 'done' || item.done === true;
+
+          // 规则 1：【剔除未来穿越事项】本班结束之后才创建的事项，不属于本班
+          if (createdMs && createdMs > shiftEndMs) return null;
+          // 规则 1-b：【剔除超出本班交接范围的远期任务】
+          // 约定时间已越过接班班次的值班窗口（如 27 日夜班报表里的 11-28 19:00、
+          // 11-29 09:00），属于更后面的班次，本班无从交接，直接剔除。
+          if (targetMs && targetMs > futureCapMs) return null;
+
+          // 规则 2：【剔除接班前早已办结的旧事项】如 11-27 10:55 白班已核销的事
+          const effectiveDoneMs = completedMs || (isDone ? targetMs : null);
+          if (isDone && effectiveDoneMs && effectiveDoneMs < shiftStartMs) return null;
+
+          // 规则 3：【时光倒流状态还原】本班结束时尚未完成的事项，
+          // 历史报告里必须还原为交班当时的真实状态，绝不提前显示下一班的签字
+          let scopedStatus = isDone ? 'done' : 'pending';
+          let scopedCompleter = item.completedBy || item.completer || '';
+          if (isDone && ((completedMs && completedMs > shiftEndMs) || (!completedMs && targetMs && targetMs > shiftEndMs))) {
+            scopedStatus = 'pending';
+            scopedCompleter = '';
+          }
+
+          return {
+            ...item,
+            _scopedStatus: scopedStatus,
+            _scopedCompleter: scopedCompleter,
+            _sortMs: targetMs || bornMs || 0
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a._sortMs - b._sortMs); // 按约定时间从早到晚顺序排列
+    }
+
     function renderTodos() {
       const container = document.getElementById('todoListContainer');
       if (!container) return;
@@ -5175,8 +5363,10 @@
       const item = shiftTodos.find(t => t.id === id);
       if (item) {
         item.done = !item.done;
-        item.doneAt = item.done ? formatTodoTime(getLocalBeijingDateTimeStr()) : '';
-        item.completedAt = item.done ? getLocalBeijingDateTimeStr() : '';
+        // 完整时间戳（非仅时分）用于历史班次 PDF 的时空还原
+        const stamp = getLocalBeijingDateTimeStr();
+        item.doneAt = item.done ? stamp : '';
+        item.completedAt = item.done ? stamp : '';
         item.completedBy = item.done ? (currentUser.name || '值班员') : '';
         if (!item.done) item.carriedOver = false;
         renderTodos();
@@ -5205,7 +5395,8 @@
         completedAt: '',
         completedBy: '',
         carriedOver: false,
-        createdAt: formattedTime
+        // 录入时刻（而非约定执行时刻）：历史班次切片据此判断事项是否真的产生于本班
+        createdAt: getLocalBeijingDateTimeStr()
       });
 
       document.getElementById('newTodoContent').value = '';
@@ -5305,15 +5496,18 @@
       };
 
       const renderTodoRows = () => {
-        const todos = getVisibleTodos();
+        // PDF 必须按「该班次的真实时间窗口」切片还原，
+        // 绝不能直接复用主界面的近一周跨班滚动列表。
+        const todos = getShiftScopedTodosForPdf(exportDate, shiftLabel);
         if (!todos.length) {
-          return `<tr><td colspan="3" style="${shiftPdfCellBase('text-align: center; color: #666;')}">本班暂无待办备忘记录</td></tr>`;
+          return `<tr><td colspan="3" style="${shiftPdfCellBase('text-align: center; color: #666;')}">本班次无专项定时待办及遗留备忘事项</td></tr>`;
         }
         return todos.map(td => {
-          const statusText = td.done
-            ? `已落实完成 (${td.completedBy || '值班员'})`
-            : (td.carriedOver ? '待办流转中 (跨班继承)' : '待办流转中');
-          const color = td.done ? '#060' : '#a60';
+          const scopedDone = td._scopedStatus === 'done';
+          const statusText = scopedDone
+            ? `已落实完成 (${td._scopedCompleter || '当班人员'})`
+            : '待办流转中 (交下班)';
+          const color = scopedDone ? '#060' : '#a60';
           return `<tr>
             <td style="${shiftPdfCellBase('text-align: center; font-weight: bold;')}">${escapePdfText(formatTodoTime(td.time))}</td>
             <td style="${shiftPdfCellBase(`text-align: center; color: ${color};`)}">${escapePdfText(statusText)}</td>
