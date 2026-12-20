@@ -2280,7 +2280,7 @@
             <div class="bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-xl flex items-center gap-3 text-xs">
               <div>
                 <span class="text-slate-500 block text-[9px]">在席 Agent</span>
-                <strong id="agentTotalCount" class="font-mono text-white text-sm">4</strong>
+                <strong id="agentTotalCount" class="font-mono text-white text-sm">5</strong>
               </div>
               <div class="w-px h-6 bg-slate-800"></div>
               <div>
@@ -2303,15 +2303,18 @@
               <div class="flex items-center justify-between gap-1.5">
                 <div class="min-w-0">
                   <div class="text-[9px] font-mono uppercase tracking-[0.16em] text-slate-500 leading-none">Agent Fleet</div>
-                  <div class="text-[11px] font-bold text-white mt-1 flex items-center gap-1">
+                  <div class="text-[11px] font-bold text-white mt-1 flex items-center gap-1 min-w-0">
                     <i class="ph ph-squares-four text-sky-400 text-xs"></i>
-                    <span class="truncate">专科 Agent 矩阵目录</span>
+                    <span class="truncate">插件式物理智能体集群</span>
                   </div>
                 </div>
                 <button type="button" id="btnAgentFleetCollapse" onclick="toggleAgentFleetPanel()" class="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-1 rounded-md bg-slate-950/70 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 text-[10px] font-semibold text-slate-300 hover:text-sky-300 transition-colors" title="收起 Agent 目录">
                   <i class="ph ph-caret-left text-[11px]"></i>
                   <span>收起</span>
                 </button>
+              </div>
+              <div class="mt-1.5 flex items-center justify-end">
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 text-[8px] font-mono whitespace-nowrap leading-none">解耦部署 · 按需挂载</span>
               </div>
               <div class="grid grid-cols-2 gap-1.5 mt-2">
                 <div class="rounded-lg bg-emerald-950/20 border border-emerald-800/40 px-2 py-1.5">
@@ -2407,6 +2410,27 @@
                 </div>
               </button>
 
+              <button type="button" id="card-hazmat_odh" onclick="selectAgent('hazmat_odh')" data-agent-id="hazmat_odh" class="agent-card relative w-full text-left p-2.5 rounded-xl border border-slate-800 bg-[#162238] hover:border-slate-700 transition-all duration-200 overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex items-start justify-between gap-1.5">
+                  <div class="flex items-start gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center justify-center shrink-0">
+                      <i class="ph ph-test-tube text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <h3 class="font-bold text-xs text-white leading-snug line-clamp-1" title="5. 危化品与氧含量 (ODH) 监测 Agent">5. 危化品与氧含量 (ODH) 监测 Agent</h3>
+                      <span class="block text-[9px] text-slate-400 font-mono truncate">Tag: 危化品与气源管控 (模块4)</span>
+                    </div>
+                  </div>
+                  <span class="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap">安全防控</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 leading-snug line-clamp-1" title="联动模块 4 管网用气峰值与氧浓度趋势，防控密闭间氩气低位沉降窒息。">联动模块 4 管网用气峰值与氧浓度趋势，防控密闭间氩气低位沉降窒息。</p>
+                <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-1.5 text-[9px] text-slate-500 font-mono">
+                  <span class="truncate min-w-0">模型: DeepSeek-V4-Pro</span>
+                  <span class="text-rose-400/90 shrink-0 whitespace-nowrap">ODH 哨兵 Active</span>
+                </div>
+              </button>
+
               <div onclick="showToast('已接入开放式 Agent 注册框架，支持通过 Python / HepAI SDK 热插拔新实体！')" class="border border-dashed border-slate-800 hover:border-sky-500/40 rounded-lg p-2 text-center cursor-pointer transition-colors text-[9px] leading-snug text-slate-400 hover:text-sky-300 flex items-center justify-center gap-1">
                 <i class="ph ph-plus-circle text-xs shrink-0"></i>
                 <span>接入新领域智能 Agent (预留标准微服务接口)</span>
@@ -2426,14 +2450,14 @@
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                   <button type="button" id="btnAgentFleetExpand" onclick="toggleAgentFleetPanel()" class="hidden shrink-0 items-center gap-1 px-2 py-1 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/50 text-[10px] font-semibold text-sky-300 transition-colors" title="展开 Agent 目录">
                     <i class="ph ph-list text-xs"></i>
-                    <span>Agent 目录 (<span id="agentFleetCount">4</span>)</span>
+                    <span>Agent 目录 (<span id="agentFleetCount">5</span>)</span>
                   </button>
                   <div id="agentHeaderIconWrap" class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-sm shrink-0">
                     <i id="agentHeaderIcon" class="ph ph-flask"></i>
                   </div>
                   <h3 class="text-sm font-bold text-white truncate min-w-0" id="agentWorkspaceTitle">重水波动箱气相氢监测 Agent</h3>
                   <span id="agentHeaderStatus" class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">早期预警</span>
-                  <span class="hidden sm:inline shrink-0 px-1.5 py-0.5 rounded text-[8px] font-mono text-slate-400 bg-slate-900/80 border border-slate-800">演示基线工况 · 实时PV待接入</span>
+                  <span class="hidden sm:inline shrink-0 px-1.5 py-0.5 rounded text-[8px] font-mono text-slate-400 bg-slate-900/80 border border-slate-800">演示基准工况 · 实时PV待接入</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="agentCreateEvent()" class="px-2 py-1 rounded-lg bg-sky-600/10 hover:bg-sky-600/25 text-sky-300 border border-sky-500/40 hover:border-sky-400 text-[10px] font-semibold inline-flex items-center gap-1 transition-all" title="生成模块 2 看板工单">
@@ -2456,7 +2480,10 @@
                   <i class="ph ph-waveform text-sky-400 text-xs"></i>
                   <h4 class="text-[10px] font-bold text-white tracking-wide">实时遥测特征</h4>
                 </div>
-                <span class="text-[8px] font-mono text-slate-500">PV STREAM · 4 CHANNELS · LIVE</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-1.5 py-0.5 rounded text-[8px] font-mono text-slate-400 bg-slate-900/80 border border-slate-800 whitespace-nowrap">演示基准工况 · 实时PV待接入</span>
+                  <span class="hidden md:inline text-[8px] font-mono text-slate-500">PV STREAM · 4 CHANNELS · LIVE</span>
+                </div>
               </div>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="agentPvGrid"></div>
             </div>
@@ -2480,8 +2507,8 @@
                   <span id="agentChatConnStatus" class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/30">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>在线
                   </span>
-                  <button type="button" id="btnAgentNewSession" onclick="resetAgentChatSession()" class="shrink-0 px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/40 text-[10px] font-semibold text-slate-300 hover:text-sky-300 inline-flex items-center gap-1 transition-colors" title="清空当前会话并新建会话">
-                    <i class="ph ph-arrow-counter-clockwise text-xs"></i><span>新建会话</span>
+                  <button type="button" id="btnAgentNewSession" onclick="resetAgentChatSession()" class="shrink-0 px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/40 text-[10px] font-semibold text-slate-300 hover:text-sky-300 inline-flex items-center gap-1 transition-colors" title="清空当前 Agent 的会话与消息记录">
+                    <i class="ph ph-arrow-counter-clockwise text-xs"></i><span>开启新对话</span>
                   </button>
                 </div>
               </div>
@@ -4486,11 +4513,12 @@
     };
     let activeSopKey = "door";
     let activeSopTab = "epics";
-    let activeAgentId = "d2o_h2";
+    let currentAgentKey = "d2o_h2";
     let activeAgentWorkTab = 'diagnosis';
-    let currentRagflowSessionId = '';
-    let agentRagflowSessions = {};
-    let agentChatHistories = {};
+    let agentSessions = {};
+    let agentChatLogs = {};
+    let agentConnectionStatus = {};
+    let agentStatusLoaded = false;
     let agentChatBusy = false;
     let agentChatRequestSeq = 0;
 
@@ -4630,6 +4658,40 @@
           { label: '识别告警', value: '0', unit: '项', tone: 'emerald' }
         ],
         answer: '当前多模态巡检未发现人员滞留、烟雾、漏水或异常振动，无需立即处置。建议维持既有巡检节奏；下次例行巡查重点复核大厅机柜指示灯与管线密封状态，发现异常立即上报值班长。'
+      },
+      hazmat_odh: {
+        name: "危化品与氧含量 (ODH) 监测 Agent",
+        version: "v1.0.0-odh-sentinel",
+        tone: "rose",
+        icon: "ph-test-tube",
+        statusLabel: "安全防控",
+        model: "DeepSeek-V4-Pro",
+        monitoringPoint: "ODH-SENTINEL-04 / GAS-FLOW-PEAK",
+        verdict: "模块 4 管网用气峰值与无固定 ODH 密闭间风险联动巡检：当前存在 2 处无固定 ODH 高危作业点，需严格落实现场防护措施。",
+        verdictDetail: "集中供气申报峰值流量 33.0 NL/min（11:00 两台并发），谱仪配楼氩气实验间与 CSNS-AR-019 散装氩气瓶所在半密闭间均未安装固定式氧含量报警仪。氩气比空气重 1.38 倍，易在低位沉降造成缺氧窒息，必须逐项确认便携式氧报警仪、强制机械排风和门外缺氧警示牌。",
+        reason: "已跨模块关联集中供气申请台账与散装气瓶一瓶一码动态台账：共识别 2 处无固定 ODH 高危点位，并已核验相连气种为 Ar/N2 惰性气体，无易燃易爆属性，主要风险为密闭空间局部缺氧窒息。",
+        reference: "引用《靶站谱仪集中供气系统管理规程》《缺氧危险作业安全规程》及模块 4 无固定 ODH 密闭间 Stop-Work 检查单。",
+        advice: "进入无固定 ODH 密闭间前，确认便携式氧含量报警仪已完成校准并佩戴；开启房间强制机械排风并确认运行反馈；在门外悬挂缺氧警示牌并保持门禁受控。",
+        redline: "无固定 ODH 报警仪密闭间未完成三项替代防护措施，严禁人员进入或开启用气作业。",
+        eventTitle: "无固定 ODH 密闭间氩气作业风险联动核查",
+        eventDevice: "谱仪配楼氩气实验间 / 散装氩气瓶 CSNS-AR-019",
+        eventNotes: "模块 4 联动巡检发现 2 处无固定 ODH 高危作业点，涉及氩气低位沉降窒息风险；请当班值班员核验便携式氧报警仪、强制机械排风与门外缺氧警示牌三项防护措施并闭环确认。",
+        logContent: "【智能 Agent ODH 哨兵】核查模块 4 无固定 ODH 高危作业点 2 处：谱仪配楼氩气实验间与 CSNS-AR-019 落位半密闭间，须落实便携氧报警仪、强制排风与缺氧警示牌三项防护措施。",
+        target: "危化品与气源管控",
+        telemetry: [
+          { label: '申报标况总量', value: '10.40', unit: 'Nm³', tone: 'sky', status: 'NORMAL', dot: 'emerald' },
+          { label: '并发流量峰值', value: '33.0', unit: 'NL/min', tone: 'sky', status: 'PEAK 11:00', dot: 'emerald' },
+          { label: '无固定 ODH 点位', value: '2', unit: '处', tone: 'rose', status: 'RISK', dot: 'amber' },
+          { label: '散装瓶净留存', value: '86', unit: '瓶', tone: 'emerald', status: 'SYNCED', dot: 'emerald' },
+          { label: '接入终端设备', value: '11', unit: '台', tone: 'sky', status: 'COVERED', dot: 'emerald' }
+        ],
+        inlineTelemetry: [
+          { label: '申报标况总量', value: '10.40', unit: 'Nm³', tone: 'sky' },
+          { label: '并发流量峰值', value: '33.0', unit: 'NL/min', tone: 'sky' },
+          { label: '无固定 ODH 点位', value: '2', unit: '处', tone: 'rose' },
+          { label: '散装瓶净留存', value: '86', unit: '瓶', tone: 'emerald' }
+        ],
+        answer: '当前模块 4 存在 2 处无固定 ODH 高危作业点：谱仪配楼氩气实验间（用气申请）及 CSNS-AR-019 散装氩气瓶落位半密闭间。氩气比空气重 1.38 倍，易低位沉降造成缺氧窒息，作业前必须同时完成便携式氧含量报警仪佩戴、房间强制机械排风和门外缺氧警示牌三项替代防护措施，未完成不得进入或开启用气作业。'
       }
     };
 
@@ -4720,7 +4782,10 @@
           setTimeout(() => window.GraphRAGApp.resize(), 60);
         }
       }
-      if (tabKey === 'agent') renderAgentWorkspace();
+      if (tabKey === 'agent') {
+        renderAgentWorkspace();
+        loadAgentRagflowStatus();
+      }
       if (tabKey === 'hazmat' && typeof hzInitModule === 'function') hzInitModule();
       if (tabKey === 'assist') {
         renderAssistCategoryTabs();
@@ -4753,6 +4818,13 @@
         accent: 'text-amber-400',
         bar: 'bg-amber-400',
         status: 'text-amber-400'
+      },
+      rose: {
+        text: 'text-rose-300',
+        border: 'border-rose-500/40',
+        accent: 'text-rose-400',
+        bar: 'bg-rose-400',
+        status: 'text-rose-400'
       },
       cyan: {
         text: 'text-cyan-300',
@@ -4787,6 +4859,14 @@
         banner: 'border-sky-500/30 bg-sky-950/30 text-sky-300',
         bannerText: 'text-sky-100',
         bannerLabel: 'text-sky-300/80'
+      },
+      rose: {
+        border: 'border-rose-500/40',
+        iconWrap: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        banner: 'border-rose-500/40 bg-rose-950/30 text-rose-300',
+        bannerText: 'text-rose-100',
+        bannerLabel: 'text-rose-300/80'
       }
     };
 
@@ -4909,13 +4989,13 @@
     }
 
     function renderAgentWorkspace() {
-      const profile = agentProfiles[activeAgentId];
+      const profile = agentProfiles[currentAgentKey];
       if (!profile) return;
       const toneKey = agentHeaderToneClasses[profile.tone] ? profile.tone : 'sky';
       const tone = agentHeaderToneClasses[toneKey];
 
       document.querySelectorAll('#agentClusterList .agent-card').forEach(card => {
-        const isActive = card.getAttribute('data-agent-id') === activeAgentId;
+        const isActive = card.getAttribute('data-agent-id') === currentAgentKey;
         card.classList.toggle('agent-card-active', isActive);
       });
       document.querySelectorAll('#agentDiagnosisFlow .agent-diagnostic-card').forEach(card => {
@@ -4927,14 +5007,14 @@
 
       const iconWrap = document.getElementById('agentHeaderIconWrap');
       if (iconWrap) {
-        iconWrap.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30');
+        iconWrap.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30', 'bg-rose-500/20', 'text-rose-300', 'border-rose-500/40');
         iconWrap.classList.add(...tone.iconWrap.split(' '));
       }
       const icon = document.getElementById('agentHeaderIcon');
       if (icon) icon.className = `ph ${profile.icon || 'ph-cpu'}`;
       const status = document.getElementById('agentHeaderStatus');
       if (status) {
-        status.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30');
+        status.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30', 'bg-rose-500/20', 'text-rose-300', 'border-rose-500/40');
         status.classList.add(...tone.badge.split(' '));
         status.classList.toggle('animate-pulse', toneKey === 'amber');
       }
@@ -4957,30 +5037,30 @@
 
       const banner = document.getElementById('agentVerdictBanner');
       if (banner) {
-        banner.classList.remove('border-amber-500/40', 'bg-amber-950/30', 'text-amber-300', 'border-emerald-500/30', 'bg-emerald-950/25', 'text-emerald-300', 'border-sky-500/30', 'bg-sky-950/30', 'text-sky-300');
+        banner.classList.remove('border-amber-500/40', 'bg-amber-950/30', 'text-amber-300', 'border-emerald-500/30', 'bg-emerald-950/25', 'text-emerald-300', 'border-sky-500/30', 'bg-sky-950/30', 'text-sky-300', 'border-rose-500/40', 'bg-rose-950/30', 'text-rose-300');
         banner.classList.add(...tone.banner.split(' '));
         banner.classList.toggle('agent-verdict-pulse', toneKey === 'amber');
         const verdictText = document.getElementById('agentVerdictText');
         if (verdictText) {
-          verdictText.classList.remove('text-amber-100', 'text-emerald-100', 'text-sky-100');
+          verdictText.classList.remove('text-amber-100', 'text-emerald-100', 'text-sky-100', 'text-rose-100');
           verdictText.classList.add(tone.bannerText);
         }
         const verdictLabel = document.getElementById('agentVerdictLabel');
         if (verdictLabel) {
-          verdictLabel.classList.remove('text-amber-300/80', 'text-emerald-300/80', 'text-sky-300/80');
+          verdictLabel.classList.remove('text-amber-300/80', 'text-emerald-300/80', 'text-sky-300/80', 'text-rose-300/80');
           verdictLabel.classList.add(tone.bannerLabel);
         }
         if (verdictDetail) {
-          verdictDetail.classList.remove('text-amber-300/80', 'text-emerald-300/80', 'text-sky-300/80');
+          verdictDetail.classList.remove('text-amber-300/80', 'text-emerald-300/80', 'text-sky-300/80', 'text-rose-300/80');
           verdictDetail.classList.add(tone.bannerLabel);
         }
         const verdictIconWrap = document.getElementById('agentVerdictIconWrap');
         if (verdictIconWrap) {
-          verdictIconWrap.classList.remove('bg-amber-500/15', 'text-amber-300', 'border-amber-500/30', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30');
+          verdictIconWrap.classList.remove('bg-amber-500/15', 'text-amber-300', 'border-amber-500/30', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30', 'bg-rose-500/20', 'text-rose-300', 'border-rose-500/40');
           verdictIconWrap.classList.add(...tone.iconWrap.split(' '));
         }
         const verdictIcon = document.getElementById('agentVerdictIcon');
-        if (verdictIcon) verdictIcon.className = `ph ${toneKey === 'amber' ? 'ph-warning' : 'ph-check-circle'} text-base`;
+        if (verdictIcon) verdictIcon.className = `ph ${toneKey === 'rose' ? 'ph-warning-octagon' : (toneKey === 'amber' ? 'ph-warning' : 'ph-check-circle')} text-base`;
       }
 
       renderAgentTelemetry(profile);
@@ -4993,36 +5073,45 @@
         shell.classList.add('agent-workspace-enter');
       }
       initAgentFleetPanel();
+      setAgentText('agentTotalCount', Object.keys(agentProfiles).length);
       initAgentChatEvents();
+      renderAgentConnectionState();
       const history = document.getElementById('agentChatHistory');
       if (history && !history.children.length) restoreAgentChatHistory();
     }
 
-    function switchAgentTab(agentId) {
+    function switchAgentTab(agentId, options = {}) {
       if (!agentProfiles[agentId]) return;
-      const changed = activeAgentId !== agentId;
-      Object.keys(agentChatHistories).forEach(key => {
-        agentChatHistories[key] = (agentChatHistories[key] || []).filter(record => !record.loading);
+      const changed = currentAgentKey !== agentId;
+      Object.keys(agentChatLogs).forEach(key => {
+        agentChatLogs[key] = (agentChatLogs[key] || []).filter(record => !record.loading);
       });
-      activeAgentId = agentId;
+      currentAgentKey = agentId;
       agentChatRequestSeq += 1;
-      currentRagflowSessionId = agentRagflowSessions[activeAgentId] || '';
       setAgentChatBusy(false);
       renderAgentWorkspace();
       restoreAgentChatHistory();
-      setAgentChatConnection('online');
-      if (changed) {
-        showToast(`已切换至【${agentProfiles[agentId].name}】工作舱`);
+      renderAgentConnectionState();
+      loadAgentRagflowStatus();
+      if (changed || options.toastMessage) {
+        showToast(options.toastMessage || `已切换至【${agentProfiles[agentId].name}】工作舱`);
       }
     }
 
     function selectAgent(agentId) {
-      switchAgentTab(agentId);
+      const normalized = agentId === 'odh_hazmat' ? 'hazmat_odh' : agentId;
+      if (normalized === 'hazmat_odh') {
+        switchAgentTab(normalized, {
+          toastMessage: '危化品与氧含量 (ODH) 监测 Agent · 联动管网用气峰值与氧浓度趋势，严防氩气低位沉降窒息'
+        });
+        return;
+      }
+      switchAgentTab(normalized);
     }
 
     async function agentCreateEvent() {
       if (currentUser.role === 'viewer') return showToast('⚠️ 权限拦截：只读观察员无权生成看板工单');
-      const profile = agentProfiles[activeAgentId];
+      const profile = agentProfiles[currentAgentKey];
       const button = document.querySelector('#view-agent [onclick="agentCreateEvent()"]');
       if (button) { button.disabled = true; button.classList.add('opacity-60'); }
       try {
@@ -5031,7 +5120,7 @@
           body: {
             title: profile.eventTitle,
             device: profile.eventDevice,
-            priority: activeAgentId === 'd2o_h2' ? '重要' : '一般',
+            priority: currentAgentKey === 'd2o_h2' ? '重要' : '一般',
             reporter_name: currentUser.name || '智能Agent中枢',
             stage: 'pending',
             notes: profile.eventNotes
@@ -5052,13 +5141,13 @@
 
     function agentOpenSop() {
       switchTab('sop');
-      selectSopWorkflow(activeAgentId === 'cryo_ccr' ? 'run' : 'patrol');
+      selectSopWorkflow(currentAgentKey === 'cryo_ccr' ? 'run' : 'patrol');
       showToast('✅ 已切换至模块 5：请按规程核对排气与巡检前置条件');
     }
 
     async function agentWriteShiftLog() {
       if (currentUser.role === 'viewer') return showToast('⚠️ 权限拦截：只读观察员无权录入值班流水');
-      const profile = agentProfiles[activeAgentId];
+      const profile = agentProfiles[currentAgentKey];
       const button = document.querySelector('#view-agent [onclick="agentWriteShiftLog()"]');
       if (button) { button.disabled = true; button.classList.add('opacity-60'); }
       try {
@@ -5068,7 +5157,7 @@
             category: '运行报警',
             target: profile.target,
             content: profile.logContent,
-            severity: activeAgentId === 'd2o_h2' ? '重要' : '一般',
+            severity: currentAgentKey === 'd2o_h2' ? '重要' : '一般',
             status: '跟进中',
             author_name: currentUser.name || '智能Agent中枢'
           }
@@ -5109,12 +5198,31 @@
       input.style.height = `${Math.min(input.scrollHeight || 36, 96)}px`;
     }
 
-    function setAgentChatConnection(state) {
+    function setAgentChatConnection(state, detail = '') {
+      const currentStatus = agentConnectionStatus[currentAgentKey] || {};
+      const labelMap = {
+        thinking: '检索中',
+        offline: '连接异常',
+        unbound: '未绑定助手',
+        online: '在线'
+      };
+      agentConnectionStatus[currentAgentKey] = {
+        ...currentStatus,
+        state,
+        label: labelMap[state] || '在线',
+        detail
+      };
+      renderAgentConnectionState();
+    }
+
+    function renderAgentConnectionState() {
+      const currentStatus = agentConnectionStatus[currentAgentKey] || { state: 'online', label: '在线' };
+      const state = agentChatBusy ? 'thinking' : currentStatus.state;
       const tabDot = document.getElementById('agentChatTabDot');
       if (tabDot) {
         tabDot.classList.remove('bg-emerald-400', 'bg-sky-400', 'bg-rose-400', 'animate-pulse');
         if (state === 'thinking') tabDot.classList.add('bg-sky-400', 'animate-pulse');
-        else if (state === 'offline') tabDot.classList.add('bg-rose-400');
+        else if (state === 'offline' || state === 'unbound') tabDot.classList.add('bg-rose-400');
         else tabDot.classList.add('bg-emerald-400');
       }
       const el = document.getElementById('agentChatConnStatus');
@@ -5127,10 +5235,10 @@
         el.classList.add('text-sky-300', 'bg-sky-500/10', 'border-sky-500/30');
         dot.classList.add('bg-sky-400', 'animate-pulse');
         label.textContent = '检索中';
-      } else if (state === 'offline') {
+      } else if (state === 'offline' || state === 'unbound') {
         el.classList.add('text-rose-300', 'bg-rose-500/10', 'border-rose-500/30');
         dot.classList.add('bg-rose-400');
-        label.textContent = '连接异常';
+        label.textContent = state === 'unbound' ? '未绑定助手' : (currentStatus.detail || '连接异常');
       } else {
         el.classList.add('text-emerald-300', 'bg-emerald-500/10', 'border-emerald-500/30');
         dot.classList.add('bg-emerald-400');
@@ -5139,6 +5247,40 @@
       el.innerHTML = '';
       el.appendChild(dot);
       el.appendChild(label);
+    }
+
+    async function loadAgentRagflowStatus(force = false) {
+      if (!getToken()) return;
+      if (!force && agentStatusLoaded) {
+        renderAgentConnectionState();
+        return;
+      }
+      try {
+        const data = await apiRequest('/agent/ragflow-status');
+        const agents = (data && data.agents) || {};
+        Object.keys(agentProfiles).forEach(key => {
+          const info = agents[key] || {};
+          const connected = Boolean(info.connected);
+          agentConnectionStatus[key] = {
+            connected,
+            state: connected ? 'online' : 'unbound',
+            label: connected ? '在线' : '未绑定助手',
+            detail: connected ? '' : '未绑定助手'
+          };
+        });
+        agentStatusLoaded = true;
+        renderAgentConnectionState();
+      } catch (error) {
+        if (agentChatBusy) return;
+        const currentStatus = agentConnectionStatus[currentAgentKey] || {};
+        agentConnectionStatus[currentAgentKey] = {
+          ...currentStatus,
+          state: 'offline',
+          label: '连接异常',
+          detail: '连接异常'
+        };
+        renderAgentConnectionState();
+      }
     }
 
     function setAgentChatBusy(busy) {
@@ -5150,7 +5292,11 @@
         button.classList.toggle('opacity-50', blocked);
         button.classList.toggle('cursor-not-allowed', blocked);
       }
-      if (agentChatBusy) setAgentChatConnection('thinking');
+      if (agentChatBusy) {
+        setAgentChatConnection('thinking');
+      } else {
+        renderAgentConnectionState();
+      }
     }
 
     function renderSimpleMarkdown(text) {
@@ -5267,12 +5413,12 @@
     }
 
     function ensureAgentChatHistory() {
-      if (!Array.isArray(agentChatHistories[activeAgentId])) agentChatHistories[activeAgentId] = [];
-      return agentChatHistories[activeAgentId];
+      if (!Array.isArray(agentChatLogs[currentAgentKey])) agentChatLogs[currentAgentKey] = [];
+      return agentChatLogs[currentAgentKey];
     }
 
     function buildAgentChatMessageElement(record, isLoading = false) {
-      const profile = agentProfiles[activeAgentId] || {};
+      const profile = agentProfiles[currentAgentKey] || {};
       const wrapper = document.createElement('div');
       if (record.role === 'user') {
         wrapper.className = 'flex items-start justify-end gap-2.5';
@@ -5296,9 +5442,10 @@
       } else {
         bubble.innerHTML = `<div class="text-[9px] font-mono text-slate-500 mb-1 flex items-center justify-between gap-2">
             <span class="truncate">RAGFlow · ${escapeHtmlLite(profile.name || 'Agent')}</span>
-            <span class="shrink-0 text-slate-600">${escapeHtmlLite(record.time || getLocalBeijingTimeStr())}</span>
+            <span class="shrink-0 text-slate-600">${escapeHtmlLite(record.time || getLocalBeijingTimeStr())}${record.elapsedSec != null ? ` · ${Number(record.elapsedSec).toFixed(1)}s` : ''}</span>
           </div>
           <div class="agent-md">${renderSimpleMarkdown(record.content)}</div>
+          ${record.elapsedSec != null ? `<div class="mt-1.5 text-[9px] font-mono text-slate-500">耗时 ${Number(record.elapsedSec).toFixed(1)} 秒</div>` : ''}
           ${renderAgentChatReferences(record.references, record.docNames)}`;
       }
       wrapper.appendChild(avatar);
@@ -5317,6 +5464,7 @@
         isWelcome: !!options.isWelcome,
         references: options.references || null,
         docNames: options.docNames || null,
+        elapsedSec: options.elapsedSec != null ? Number(options.elapsedSec) : null,
         time: options.time || getLocalBeijingTimeStr()
       };
       if (!isLoading) ensureAgentChatHistory().push(record);
@@ -5330,7 +5478,7 @@
       const history = document.getElementById('agentChatHistory');
       if (!history) return;
       history.innerHTML = '';
-      const records = (agentChatHistories[activeAgentId] || []).filter(record => !record.loading);
+      const records = (agentChatLogs[currentAgentKey] || []).filter(record => !record.loading);
       if (!records.length) {
         renderAgentChatWelcome();
         return;
@@ -5342,13 +5490,13 @@
     function renderAgentChatWelcome() {
       const history = document.getElementById('agentChatHistory');
       if (!history) return;
-      const profile = agentProfiles[activeAgentId];
+      const profile = agentProfiles[currentAgentKey];
       if (!profile) return;
-      agentChatHistories[activeAgentId] = [];
+      agentChatLogs[currentAgentKey] = [];
       history.innerHTML = '';
       const welcome = `### ${profile.name}\n\n您好，我已接入 **RAGFlow 知识库协同排故** 能力。您可以直接描述现场报警现象、设备异常或操作疑问，我会结合历史报警 QA 与运行规程给出处置建议。`;
       appendAgentChatMessage('assistant', welcome, { isWelcome: true });
-      setAgentChatConnection('online');
+      renderAgentConnectionState();
     }
 
     function toggleAgentDiagnostic(card) {
@@ -5362,10 +5510,9 @@
         return;
       }
       agentChatRequestSeq += 1;
-      currentRagflowSessionId = '';
-      delete agentRagflowSessions[activeAgentId];
+      agentSessions[currentAgentKey] = null;
       renderAgentChatWelcome();
-      showToast('✅ 已新建 RAGFlow 会话');
+      showToast('✅ 已开启新对话');
     }
 
     async function handleAgentQuestion(event) {
@@ -5387,28 +5534,30 @@
       autoResizeAgentInput();
       const loadingBubble = appendAgentChatMessage('assistant', '', { loading: true });
       const requestSeq = ++agentChatRequestSeq;
+      const requestAgentKey = currentAgentKey;
+      const requestSessionId = agentSessions[requestAgentKey] || null;
       setAgentChatBusy(true);
       try {
         const data = await apiRequest('/agent/ragflow-chat', {
           method: 'POST',
           body: {
             question,
-            session_id: currentRagflowSessionId || null,
-            agent_key: activeAgentId
+            session_id: requestSessionId,
+            agent_key: requestAgentKey
           }
         });
         if (requestSeq !== agentChatRequestSeq) return;
         if (loadingBubble && loadingBubble.parentNode) loadingBubble.parentNode.removeChild(loadingBubble);
         if (data && data.session_id) {
-          currentRagflowSessionId = String(data.session_id);
-          agentRagflowSessions[activeAgentId] = currentRagflowSessionId;
+          agentSessions[requestAgentKey] = String(data.session_id);
         }
         const answer = (data && data.answer)
           ? String(data.answer)
           : '知识库未检索到有效答案，请补充更具体的设备、测点或报警现象后重试。';
         appendAgentChatMessage('assistant', answer, {
           references: data && data.references,
-          docNames: data && data.doc_names
+          docNames: data && data.doc_names,
+          elapsedSec: data && data.elapsed_sec
         });
         setAgentChatConnection('online');
       } catch (error) {
@@ -9526,6 +9675,7 @@
         }
         apiReady = true;
         hideLoginGate();
+        loadAgentRagflowStatus(true);
         renderPatrolSlots();
         renderTodos();
         renderShiftLogs();

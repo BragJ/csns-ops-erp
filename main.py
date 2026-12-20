@@ -1,5 +1,6 @@
 import hashlib
 import os
+import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -73,6 +74,32 @@ def _load_local_env(path: Path) -> None:
 
 
 _load_local_env(BASE_DIR / ".env")
+
+# RAGFlow 专科 Agent 助手 chat_id 映射（API Key 仅保留在服务端环境变量中）
+AGENT_CHAT_MAP = {
+    "d2o_h2": os.getenv("RAGFLOW_CHAT_ID_D2O_H2", "").strip(),
+    "water_drift": os.getenv("RAGFLOW_CHAT_ID_WATER_DRIFT", "").strip(),
+    "cryo_ccr": os.getenv("RAGFLOW_CHAT_ID_CRYO_CCR", "").strip(),
+    "patrol_multi": os.getenv("RAGFLOW_CHAT_ID_PATROL_MULTI", "").strip(),
+    "hazmat_odh": os.getenv("RAGFLOW_CHAT_ID_HAZMAT_ODH", "").strip(),
+}
+AGENT_KEY_ALIASES = {"odh_hazmat": "hazmat_odh"}
+
+
+def refresh_agent_chat_map() -> None:
+    """在服务启动时从 .env / 进程环境重新加载各 Agent 的 RAGFlow chat_id。"""
+    _load_local_env(BASE_DIR / ".env")
+    AGENT_CHAT_MAP.update(
+        {
+            "d2o_h2": os.getenv("RAGFLOW_CHAT_ID_D2O_H2", "").strip(),
+            "water_drift": os.getenv("RAGFLOW_CHAT_ID_WATER_DRIFT", "").strip(),
+            "cryo_ccr": os.getenv("RAGFLOW_CHAT_ID_CRYO_CCR", "").strip(),
+            "patrol_multi": os.getenv("RAGFLOW_CHAT_ID_PATROL_MULTI", "").strip(),
+            "hazmat_odh": os.getenv("RAGFLOW_CHAT_ID_HAZMAT_ODH", "").strip(),
+        }
+    )
+
+
 STAGES = ("pending", "progress", "escalated", "closed")
 STAGE_NAMES = {
     "pending": "1. 待处理",
@@ -771,6 +798,7 @@ def seed_database(db: Session) -> DutyShift:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    refresh_agent_chat_map()
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         ensure_assist_param_column(db)
@@ -3390,6 +3418,13 @@ class RagflowChatPayload(BaseModel):
 def _extract_ragflow_doc_names(reference: object) -> list[str]:
     """从 RAGFlow reference 中提取去重后的命中文档名列表。"""
     names: list[str] = []
+    if isinstance(reference, list):
+        for item in reference:
+            if isinstance(item, dict):
+                name = item.get("doc_name") or item.get("document_name") or item.get("docnm_kwd")
+                if name and str(name) not in names:
+                    names.append(str(name))
+        return names
     if not isinstance(reference, dict):
         return names
     doc_aggs = reference.get("doc_aggs")
@@ -3437,60 +3472,138 @@ def _extract_ragflow_references(reference: object) -> list[dict]:
     return [{"doc_name": name, "count": count} for name, count in counts.items()]
 
 
+def _normalize_agent_key(agent_key: Optional[str]) -> str:
+    key = (agent_key or "").strip()
+    if not key:
+        return "d2o_h2"
+    return AGENT_KEY_ALIASES.get(key, key)
+
+
+def _ragflow_api_root(base_url: str) -> str:
+    root = base_url.strip().rstrip("/")
+    if root.endswith("/api/v1"):
+        return root
+    return f"{root}/api/v1"
+
+
+def _ragflow_credentials() -> tuple[str, str]:
+    base_url = (os.getenv("RAGFLOW_BASE_URL") or "").strip().rstrip("/")
+    api_key = (os.getenv("RAGFLOW_API_KEY") or "").strip()
+    return base_url, api_key
+
+
+def _ragflow_result_data(result: object) -> dict:
+    if not isinstance(result, dict) or result.get("code") not in (0, "0"):
+        message = result.get("message") if isinstance(result, dict) else ""
+        raise HTTPException(status_code=502, detail=f"RAGFlow 知识库调用失败：{message or '未知错误'}")
+    data = result.get("data") or {}
+    if isinstance(data, list):
+        data = data[0] if data and isinstance(data[0], dict) else {}
+    if not isinstance(data, dict):
+        data = {}
+    return data
+
+
+@app.get("/api/v1/agent/ragflow-status")
+async def agent_ragflow_status(_user: User = Depends(get_current_user)):
+    """返回 5 个专科 Agent 的 RAGFlow chat_id 绑定状态（不暴露 API Key）。"""
+    base_url, api_key = _ragflow_credentials()
+    agents = {}
+    for key in ("d2o_h2", "water_drift", "cryo_ccr", "patrol_multi", "hazmat_odh"):
+        chat_id = (AGENT_CHAT_MAP.get(key) or "").strip()
+        agents[key] = {
+            "connected": bool(chat_id),
+            "chat_id_configured": bool(chat_id),
+        }
+    return {
+        "service_configured": bool(base_url and api_key),
+        "agents": agents,
+    }
+
+
 @app.post("/api/v1/agent/ragflow-chat")
 async def agent_ragflow_chat(payload: RagflowChatPayload, _user: User = Depends(get_current_user)):
-    """代理 RAGFlow 知识库问答，API Key 仅保留在服务端环境变量中。"""
+    """按 agent_key 代理 RAGFlow 知识库问答，API Key 仅保留在服务端环境变量中。"""
     import httpx
 
     question = payload.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="请输入需要咨询的问题")
 
-    base_url = (os.getenv("RAGFLOW_BASE_URL") or "").strip().rstrip("/")
-    api_key = (os.getenv("RAGFLOW_API_KEY") or "").strip()
-    chat_id = (os.getenv("RAGFLOW_CHAT_ID") or "").strip()
-    if not base_url or not api_key or not chat_id:
+    agent_key = _normalize_agent_key(payload.agent_key)
+    chat_id = (AGENT_CHAT_MAP.get(agent_key) or "").strip()
+    if not chat_id:
+        raise HTTPException(status_code=400, detail="该 Agent 暂未接入 RAGFlow 助手")
+
+    base_url, api_key = _ragflow_credentials()
+    if not base_url or not api_key:
         raise HTTPException(
             status_code=503,
-            detail="RAGFlow 服务尚未配置，请在服务端设置 RAGFLOW_BASE_URL / RAGFLOW_API_KEY / RAGFLOW_CHAT_ID",
+            detail="RAGFlow 服务尚未配置，请在服务端设置 RAGFLOW_BASE_URL / RAGFLOW_API_KEY",
         )
 
-    body: dict = {"question": question, "stream": False}
-    if payload.session_id and payload.session_id.strip():
-        body["session_id"] = payload.session_id.strip()
-
-    url = f"{base_url}/api/v1/chats/{chat_id}/completions"
+    api_root = _ragflow_api_root(base_url)
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    timeout = httpx.Timeout(90.0, connect=10.0)
+    started_at = time.perf_counter()
+    session_id = (payload.session_id or "").strip()
+
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=10.0)) as client:
-            response = await client.post(url, json=body, headers=headers)
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            if not session_id:
+                session_resp = await client.post(
+                    f"{api_root}/chats/{chat_id}/sessions",
+                    json={"name": f"{agent_key}-{get_beijing_now().strftime('%Y%m%d%H%M%S')}"},
+                    headers=headers,
+                )
+                if session_resp.status_code >= 400:
+                    raise HTTPException(
+                        status_code=502,
+                        detail=f"RAGFlow 创建对话会话失败（HTTP {session_resp.status_code}）",
+                    )
+                try:
+                    session_result = session_resp.json()
+                except ValueError as exc:
+                    raise HTTPException(status_code=502, detail="RAGFlow 会话返回内容无法解析") from exc
+                session_data = _ragflow_result_data(session_result)
+                session_id = str(session_data.get("id") or session_data.get("session_id") or "").strip()
+                if not session_id:
+                    raise HTTPException(status_code=502, detail="RAGFlow 未返回有效的会话 ID")
+
+            completion_resp = await client.post(
+                f"{api_root}/chats/{chat_id}/completions",
+                json={"question": question, "stream": False, "session_id": session_id},
+                headers=headers,
+            )
+    except HTTPException:
+        raise
     except httpx.TimeoutException as exc:
-        raise HTTPException(status_code=504, detail="RAGFlow 知识库响应超时，请稍后重试") from exc
+        raise HTTPException(status_code=504, detail="RAGFlow 知识库响应超时（90 秒），请稍后重试") from exc
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail="无法连接 RAGFlow 知识库服务，请检查网络与服务状态") from exc
 
-    if response.status_code >= 400:
-        raise HTTPException(status_code=502, detail=f"RAGFlow 服务返回异常状态（HTTP {response.status_code}）")
-
+    if completion_resp.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"RAGFlow 服务返回异常状态（HTTP {completion_resp.status_code}）",
+        )
     try:
-        result = response.json()
+        completion_result = completion_resp.json()
     except ValueError as exc:
         raise HTTPException(status_code=502, detail="RAGFlow 返回内容无法解析") from exc
 
-    if not isinstance(result, dict) or result.get("code") not in (0, "0"):
-        message = result.get("message") if isinstance(result, dict) else ""
-        raise HTTPException(status_code=502, detail=f"RAGFlow 知识库调用失败：{message or '未知错误'}")
-
-    data = result.get("data") or {}
-    if not isinstance(data, dict):
-        data = {}
+    data = _ragflow_result_data(completion_result)
     reference = data.get("reference") or {}
+    doc_names = _extract_ragflow_doc_names(reference)
+    elapsed_sec = round(time.perf_counter() - started_at, 2)
     return {
         "answer": str(data.get("answer") or ""),
-        "session_id": str(data.get("session_id") or payload.session_id or ""),
-        "references": _extract_ragflow_references(reference),
-        "doc_names": _extract_ragflow_doc_names(reference),
-        "agent_key": payload.agent_key or "d2o_h2",
+        "session_id": str(data.get("session_id") or session_id or ""),
+        "references": doc_names,
+        "doc_names": doc_names,
+        "reference_details": _extract_ragflow_references(reference),
+        "elapsed_sec": elapsed_sec,
+        "agent_key": agent_key,
     }
 
 
