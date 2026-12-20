@@ -295,3 +295,93 @@ class EpicsAlarmPV(Base):
     description: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
     oncall_raw: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=get_beijing_now, nullable=False)
+
+
+# ============================================================================
+# 危化品与气源管控（Hazmat & Gas Supply Control）
+# ============================================================================
+class CentralGasApplication(Base):
+    """集中供气用气申请台账（标况 NL/min · Nm³ 双向核算）。"""
+
+    __tablename__ = "central_gas_applications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    apply_date: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
+    start_time: Mapped[str] = mapped_column(String(10), nullable=False)
+    end_time: Mapped[str] = mapped_column(String(10), nullable=False)
+    duration_h: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    loc_category: Mapped[str] = mapped_column(String(40), index=True, nullable=False)
+    location: Mapped[str] = mapped_column(String(160), index=True, default="", nullable=False)
+    equipment: Mapped[str] = mapped_column(String(160), default="", nullable=False)
+    gas_type: Mapped[str] = mapped_column(String(10), index=True, nullable=False)
+    purpose: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
+    flow_nl: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    flow_source: Mapped[str] = mapped_column(String(10), default="MANUAL", nullable=False)
+    calc_vol_nm3: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    req_vol_nm3: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    vol_source: Mapped[str] = mapped_column(String(10), default="MANUAL", nullable=False)
+    exhaust: Mapped[str] = mapped_column(String(20), default="", nullable=False)
+    has_fixed_odh: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    applicant: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    phone: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    created_by_user_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=get_beijing_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=get_beijing_now, onupdate=get_beijing_now, nullable=False
+    )
+
+
+class CentralGasDevice(Base):
+    """靶站谱仪集中供气系统设备接入记录表。"""
+
+    __tablename__ = "central_gas_devices"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    equipment: Mapped[str] = mapped_column(String(160), index=True, nullable=False)
+    system_name: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    gas: Mapped[str] = mapped_column(String(40), index=True, nullable=False)
+    access_date: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    flow: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    pressure: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=get_beijing_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=get_beijing_now, onupdate=get_beijing_now, nullable=False
+    )
+
+
+class BulkGasCylinder(Base):
+    """大厅散装气瓶一瓶一码动态台账。"""
+
+    __tablename__ = "bulk_gas_cylinders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    code: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
+    gas_type: Mapped[str] = mapped_column(String(10), index=True, nullable=False)
+    location: Mapped[str] = mapped_column(String(160), index=True, nullable=False)
+    space_type: Mapped[str] = mapped_column(String(30), default="OPEN", index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="满瓶在用", index=True, nullable=False)
+    safety_check: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    owner: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=get_beijing_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=get_beijing_now, onupdate=get_beijing_now, nullable=False
+    )
+
+
+class GasCylinderInOutLog(Base):
+    """大厅进出气统计记录表（厂家送气与空瓶归还）。"""
+
+    __tablename__ = "gas_cylinder_inout_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    record_date: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
+    ar_in: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    he_in: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    n2_in: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    ln2_in: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    ar_out: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    he_out: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    n2_out: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=get_beijing_now, nullable=False)

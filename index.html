@@ -381,6 +381,75 @@
       border-color: transparent;
       cursor: not-allowed;
     }
+
+    /* ================= 危化品与气源管控（作用域限定，避免污染既有模块） ================= */
+    #view-hazmat .hz-panel-card {
+      background-color: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+    }
+    #view-hazmat .hz-dark-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    #view-hazmat .hz-dark-table th {
+      background-color: #0f172a; color: #94a3b8; font-weight: 600; text-align: left;
+      padding: 9px; border-bottom: 1px solid #1e293b; white-space: nowrap;
+    }
+    #view-hazmat .hz-dark-table td {
+      padding: 9px; border-bottom: 1px solid rgba(30, 41, 59, 0.75); vertical-align: middle;
+    }
+    #view-hazmat .hz-dark-table tbody tr:hover td { background-color: rgba(30, 41, 59, 0.45); }
+    #view-hazmat .hz-row-odh-danger td {
+      background-color: rgba(127, 29, 29, 0.24) !important;
+      border-bottom-color: rgba(248, 113, 113, 0.28) !important;
+    }
+    #view-hazmat .hz-row-odh-danger:hover td { background-color: rgba(127, 29, 29, 0.36) !important; }
+    #view-hazmat .hz-inout-table th { text-align: center; border: 1px solid #1e293b; padding: 7px 10px; }
+    #view-hazmat .hz-inout-table td {
+      text-align: center; border: 1px solid rgba(30, 41, 59, 0.8); padding: 7px 10px;
+    }
+    #view-hazmat .hz-inout-table tfoot td {
+      background-color: #0f172a; font-weight: 700; border-top: 2px solid #334155; padding: 9px 10px;
+    }
+    #view-hazmat .hz-dark-input {
+      background-color: #090d16; border: 1px solid #334155; color: #f1f5f9;
+      border-radius: 6px; padding: 7px 10px; font-size: 12.5px; outline: none;
+      transition: border-color 0.15s;
+    }
+    #view-hazmat .hz-dark-input:focus { border-color: #38bdf8; }
+    #view-hazmat .hz-inline-cell-input {
+      background-color: #090d16; border: 1px solid #38bdf8; color: #f8fafc;
+      border-radius: 4px; padding: 4px 6px; font-size: 12px; outline: none;
+      text-align: center; width: 64px;
+    }
+    #view-hazmat .hz-inline-cell-input:focus { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
+    #view-hazmat .hz-sub-tab {
+      padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer;
+      color: #94a3b8; border: 1px solid transparent; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    #view-hazmat .hz-sub-tab:hover { color: #e2e8f0; background: rgba(30, 41, 59, 0.6); }
+    #view-hazmat .hz-sub-tab.hz-active {
+      background-color: #1e293b; color: #38bdf8; border-color: rgba(56, 189, 248, 0.35);
+    }
+    #view-hazmat .hz-l2-tab {
+      padding: 5px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer;
+      color: #94a3b8; background-color: #0f172a; border: 1px solid #1e293b;
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    #view-hazmat .hz-l2-tab:hover { color: #e2e8f0; border-color: #334155; }
+    #view-hazmat .hz-l2-tab.hz-active {
+      background-color: rgba(14, 165, 233, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.45);
+    }
+    /* 弹窗中的表单控件复用同一暗色输入样式 */
+    #modalApplyGas .hz-dark-input,
+    #modalAddConnectedDev .hz-dark-input,
+    #modalAddCylinder .hz-dark-input {
+      background-color: #090d16; border: 1px solid #334155; color: #f1f5f9;
+      border-radius: 6px; padding: 7px 10px; font-size: 12.5px; outline: none;
+    }
+    #modalApplyGas .hz-dark-input:focus,
+    #modalAddConnectedDev .hz-dark-input:focus,
+    #modalAddCylinder .hz-dark-input:focus { border-color: #38bdf8; }
+
   </style>
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
@@ -499,6 +568,13 @@
           <i class="ph ph-table text-xl shrink-0"></i>
           <span class="hidden md:inline truncate">谱仪协助工作台账</span>
           <span id="navAssistTotalBadge" class="ml-auto bg-emerald-500/15 text-emerald-300 text-[10px] font-mono px-1.5 py-0.5 rounded border border-emerald-500/30 hidden md:inline">0条</span>
+        </button>
+
+        <!-- 危化品与气源管控 -->
+        <button onclick="switchTab('hazmat')" id="nav-hazmat" class="nav-btn w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all duration-150 border border-transparent">
+          <i class="ph ph-warning-octagon text-lg shrink-0"></i>
+          <span class="hidden md:inline whitespace-nowrap">危化品与气源管控</span>
+          <span id="sidebarHazmatBadge" class="ml-auto shrink-0 whitespace-nowrap bg-rose-500/15 text-rose-400 text-[10px] font-mono px-1 py-0.5 rounded border border-rose-500/30 hidden md:inline">0/0</span>
         </button>
 
         <!-- Tab 4: 谱仪与系统一键导航 -->
@@ -1107,6 +1183,402 @@
             <div class="font-mono text-[11px] text-slate-400 shrink-0 hidden sm:block">数据源: CSNS-Target-Spec-Ops-Assists · SQLite</div>
           </div>
         </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 危化品与气源管控 (HAZMAT & GAS SUPPLY CONTROL) -->
+      <!-- ======================================================== -->
+      <section id="view-hazmat" class="tab-view hidden space-y-4">
+      <div id="hazmatModuleView" class="space-y-4">
+
+        <!-- 模块标题栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-lg font-bold text-slate-100">危化品与气源管控</h1>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 font-medium">
+                一期：惰性气体（Ar / He / N₂ / 液氮）标况统一监管
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              集中供气管网标况核算（NL/min · Nm³）与无 ODH 硬拦截 · 大厅散装气瓶动态追踪与厂家进出统计
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md font-mono">
+              基准日期: <span id="hzBaseDate">--</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 顶部 4 张汇总态势卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="hz-panel-card p-3.5 border-l-4 border-l-sky-500">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>集中供气申报标况总量</span>
+              <i class="ph ph-cylinder text-sky-400 text-base"></i>
+            </div>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpiTotalVol" class="font-mono text-2xl font-bold text-slate-100">10.40</span>
+              <span class="text-xs text-slate-400 font-mono">Nm³</span>
+            </div>
+            <div id="kpiGasBreakdown" class="mt-1.5 text-[11px] font-mono text-slate-400 flex items-center gap-2">
+              <span class="text-sky-400">N₂: 8.90 Nm³</span>
+              <span>|</span>
+              <span class="text-amber-400">Ar: 1.50 Nm³</span>
+              <span>|</span>
+              <span class="text-purple-400">He: 0.00 Nm³</span>
+            </div>
+          </div>
+
+          <div class="hz-panel-card p-3.5 border-l-4 border-l-emerald-500">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>同时段最大并发流量峰值</span>
+              <i class="ph ph-gauge text-emerald-400 text-base"></i>
+            </div>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpiPeakFlow" class="font-mono text-2xl font-bold text-emerald-400">33.0</span>
+              <span class="text-xs text-slate-400 font-mono">NL/min</span>
+            </div>
+            <div id="kpiPeakWindow" class="mt-1.5 text-[11px] text-slate-400">
+              峰值时段: <span class="font-mono text-slate-300">11:00 (2台并发)</span>
+            </div>
+          </div>
+
+          <div class="hz-panel-card p-3.5 border-l-4 border-l-rose-500">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>无固定 ODH 高危作业点</span>
+              <i class="ph ph-warning-octagon text-rose-400 text-base"></i>
+            </div>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpiOdhRiskCount" class="font-mono text-2xl font-bold text-rose-400">2</span>
+              <span class="text-xs text-slate-400">处 (管网+散装瓶)</span>
+            </div>
+            <div class="mt-1.5 text-[11px] text-rose-300/90">
+              需强制落实便携报警仪 + 排风 + 警示牌
+            </div>
+          </div>
+
+          <div class="hz-panel-card p-3.5 border-l-4 border-l-amber-500">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>已接入集中供气设备</span>
+              <i class="ph ph-plugs-connected text-amber-400 text-base"></i>
+            </div>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpiConnectedDevCount" class="font-mono text-2xl font-bold text-amber-400">11</span>
+              <span id="hzKpiDevUnit" class="text-xs text-slate-400">台/套 (覆盖 9 个系统)</span>
+            </div>
+            <div id="kpiNetBreakdown" class="mt-1.5 text-[11px] font-mono text-slate-400">
+              散装瓶累计净留存: +107 瓶
+            </div>
+          </div>
+        </div>
+
+        <!-- 一级子 Tab 切换栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <button id="tabBtnCentral" class="hz-sub-tab hz-active" onclick="hzSwitchMainTab('central')">
+              <i class="ph ph-pipe-wrench text-base"></i>
+              <span>Tab 1 · 集中供气管网</span>
+              <span id="countCentralBadge" class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300">3</span>
+            </button>
+            <button id="tabBtnCylinder" class="hz-sub-tab" onclick="hzSwitchMainTab('cylinder')">
+              <i class="ph ph-gas-can text-base"></i>
+              <span>Tab 2 · 大厅散装气瓶</span>
+              <span id="countCylinderBadge" class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">4</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="hzViewerReadOnlyTag" class="hidden text-[11px] px-2 py-1 rounded-md bg-slate-800 text-slate-400 border border-slate-700 font-medium">
+              🔒 只读观察员：可查阅与导出 CSV，禁止新增/修改/删除
+            </span>
+            <span id="hzAdminTag" class="hidden text-[11px] px-2 py-1 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/30 font-medium">
+              👑 管理员：拥有登记、修订与删除权限
+            </span>
+          </div>
+
+          <!-- Tab 1 专属动作按钮（随二级子 Tab 动态变化） -->
+          <div id="centralActions" class="flex items-center gap-2">
+            <button id="btnExportCentralCsv" onclick="hzExportCentralCsv()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
+              <i class="ph ph-download-simple text-sky-400"></i>导出申请 CSV
+            </button>
+            <button id="btnOpenApplyModal" onclick="hzOpenApplyModal()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-sky-900/30">
+              <i class="ph-bold ph-plus"></i>新增用气申请
+            </button>
+
+            <button id="btnExportDevicesCsv" onclick="hzExportDevicesCsv()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
+              <i class="ph ph-download-simple text-sky-400"></i>导出接入表 CSV
+            </button>
+            <button id="btnOpenDeviceModal" onclick="hzOpenDeviceModal()" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-emerald-900/30">
+              <i class="ph-bold ph-plugs-connected"></i>新增接入设备登记
+            </button>
+          </div>
+
+          <!-- Tab 2 专属动作按钮（随二级子 Tab 动态变化） -->
+          <div id="cylinderActions" class="hidden flex items-center gap-2">
+            <button id="btnAddCylinderDynamic" onclick="hzOpenCylinderModal()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-emerald-900/30">
+              <i class="ph-bold ph-qr-code"></i>登记/扫码入厅气瓶
+            </button>
+            <button id="btnExportInOutCsv" onclick="hzExportInOutCsv()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
+              <i class="ph ph-download-simple text-sky-400"></i>导出进出气表 CSV
+            </button>
+            <button id="btnAddInOutRecord" onclick="hzAddInlineInOutRow()" class="hidden px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-sky-900/30">
+              <i class="ph-bold ph-plus"></i>新增行
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 1: 集中供气管网（含二级子 Tab） ==================== -->
+        <div id="panelCentralGas" class="space-y-3">
+
+          <!-- Tab 1 二级子 Tab 切换栏 -->
+          <div class="hz-panel-card p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="c2Btn-apply" class="hz-l2-tab hz-active" onclick="hzSwitchCentralSubTab('apply')">
+                <i class="ph ph-clipboard-text text-sm"></i>
+                <span>用气申请台账（标况流量 · 用气量双向核算）</span>
+                <span id="c2Badge-apply" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-slate-300">3</span>
+              </button>
+
+              <button id="c2Btn-devices" class="hz-l2-tab" onclick="hzSwitchCentralSubTab('devices')">
+                <i class="ph ph-plugs-connected text-sm"></i>
+                <span>设备接入登记表（各系统已接入集中供气清单）</span>
+                <span id="c2Badge-devices" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-slate-300">11</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 二级视图 1.1：用气申请台账 -->
+          <div id="cSubView-apply" class="space-y-3">
+            <div class="hz-panel-card p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select id="filterCentralLocCat" onchange="hzRenderCentralTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部地点类别 (谱仪/系统/配楼实验室)</option>
+                  <option value="配楼实验室">配楼实验室</option>
+                  <option value="谱仪">谱仪</option>
+                  <option value="系统">系统</option>
+                </select>
+                <select id="filterCentralGasType" onchange="hzRenderCentralTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部气体类别 (N₂ / Ar / He)</option>
+                  <option value="N2">氮气 (N₂)</option>
+                  <option value="Ar">氩气 (Ar)</option>
+                  <option value="He">氦气 (He)</option>
+                </select>
+                <select id="filterCentralPurpose" onchange="hzRenderCentralTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部用气作用</option>
+                  <option value="冷却">冷却</option>
+                  <option value="吹扫">吹扫</option>
+                  <option value="置换">置换</option>
+                  <option value="气氛保护">气氛保护</option>
+                </select>
+                <input id="filterCentralKeyword" oninput="hzRenderCentralTable()" type="text" placeholder="搜索房间、设备或责任人..." class="hz-dark-input w-44 text-xs" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400 hidden xl:inline">统一标况: <strong class="text-sky-400 font-mono">NL/min</strong> &amp; <strong class="text-sky-400 font-mono">Nm³</strong></span>
+                <button id="hzBtnApplyInlineAdd" onclick="hzOpenApplyModal()" class="px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1">
+                  <i class="ph-bold ph-plus"></i>新增用气申请
+                </button>
+              </div>
+            </div>
+
+            <div class="hz-panel-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="hz-dark-table">
+                  <thead>
+                    <tr>
+                      <th>用气日期</th>
+                      <th>用气时间段</th>
+                      <th>用气地点 (类别 · 具体位置)</th>
+                      <th>用气设备</th>
+                      <th>气体</th>
+                      <th>作用</th>
+                      <th>流量需求 (NL/min)</th>
+                      <th>一次实验用气量 (Nm³)</th>
+                      <th>尾气与 ODH 防护</th>
+                      <th>责任人及电话</th>
+                      <th class="text-right">操作 (修改 / 删除)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="centralGasTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 二级视图 1.2：靶站谱仪集中供气系统设备接入记录表 -->
+          <div id="cSubView-devices" class="hidden space-y-3">
+            <div class="hz-panel-card p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <i class="ph ph-plugs-connected text-emerald-400 text-base"></i>靶站谱仪集中供气系统设备接入记录表
+                </span>
+                <select id="filterDevSystem" onchange="hzRenderConnectedDevicesTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部所属系统</option>
+                  <option value="多物理">多物理</option>
+                  <option value="小角">小角</option>
+                  <option value="样品环境">样品环境</option>
+                  <option value="EMD">EMD</option>
+                  <option value="高能非弹">高能非弹</option>
+                  <option value="粉末">粉末</option>
+                  <option value="用户实验室">用户实验室</option>
+                  <option value="成像">成像</option>
+                  <option value="高压">高压</option>
+                </select>
+                <select id="filterDevGas" onchange="hzRenderConnectedDevicesTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部气体种类</option>
+                  <option value="He">He (氦气)</option>
+                  <option value="Ar">Ar (氩气)</option>
+                  <option value="N2">N₂ (氮气)</option>
+                </select>
+                <input id="filterDevKeyword" oninput="hzRenderConnectedDevicesTable()" type="text" placeholder="搜索用气设备或系统..." class="hz-dark-input w-44 text-xs" />
+              </div>
+              <button id="hzBtnDeviceInlineAdd" onclick="hzOpenDeviceModal()" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1">
+                <i class="ph-bold ph-plus"></i>新增接入设备
+              </button>
+            </div>
+
+            <div class="hz-panel-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="hz-dark-table">
+                  <thead>
+                    <tr>
+                      <th class="w-14 text-center">序号</th>
+                      <th>用气设备名称</th>
+                      <th>所属系统</th>
+                      <th>气体种类</th>
+                      <th>接入时间</th>
+                      <th>用气流量要求 (l/min)</th>
+                      <th>用气压力 (Mpa)</th>
+                      <th class="text-right">操作 (修改 / 删除)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="connectedDevicesTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==================== TAB 2: 大厅散装气瓶（二级子 Tab） ==================== -->
+        <div id="panelBulkCylinders" class="hidden space-y-3">
+
+          <!-- 二级子 Tab 栏 -->
+          <div class="hz-panel-card p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div id="cylinderSubTabBar" class="flex flex-wrap items-center gap-2">
+              <button id="l2Btn-dynamic" class="hz-l2-tab hz-active" onclick="hzSwitchCylinderSubTab('dynamic')">
+                <i class="ph ph-barcode text-sm"></i>
+                <span>动态台账（一瓶一码）</span>
+                <span id="l2Badge-dynamic" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-slate-300">4</span>
+              </button>
+
+              <button id="l2Btn-inout" class="hz-l2-tab" onclick="hzSwitchCylinderSubTab('inout')">
+                <i class="ph ph-truck text-sm"></i>
+                <span>大厅进出气统计（厂家送气/归还）</span>
+                <span id="l2Badge-inout" class="font-mono text-[10px] px-1.5 rounded bg-slate-800 text-slate-300">17</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 二级视图 2.1：动态台账（一瓶一码） -->
+          <div id="subView-dynamic" class="space-y-3">
+            <div class="hz-panel-card p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select id="filterCylGas" onchange="hzRenderCylinderTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部气瓶种类</option>
+                  <option value="Ar">氩气 (Ar · 密度1.38×)</option>
+                  <option value="He">氦气 (He)</option>
+                  <option value="N2">氮气 (N₂)</option>
+                </select>
+                <select id="filterCylStatus" onchange="hzRenderCylinderTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部在瓶状态</option>
+                  <option value="满瓶在用">满瓶在用</option>
+                  <option value="满瓶备用">满瓶备用</option>
+                  <option value="空瓶待退">空瓶待退</option>
+                </select>
+                <input id="filterCylKeyword" oninput="hzRenderCylinderTable()" type="text" placeholder="搜索气瓶编码、落位谱仪或责任人..." class="hz-dark-input w-56 text-xs" />
+              </div>
+              <div class="text-[11px] text-amber-300 flex items-center gap-1.5">
+                <i class="ph-fill ph-warning"></i>
+                <span>安全红线：氩气密度为空气 1.38 倍，严禁未配 ODH 放入密闭/半密闭间</span>
+              </div>
+            </div>
+
+            <div class="hz-panel-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="hz-dark-table">
+                  <thead>
+                    <tr>
+                      <th>一瓶一码编号</th>
+                      <th>气体类别与物性警示</th>
+                      <th>当前落位谱仪 / 区域</th>
+                      <th>空间属性与 ODH 校验</th>
+                      <th>气瓶状态</th>
+                      <th>防倒链与标识核查</th>
+                      <th>责任人</th>
+                      <th class="text-right">快捷操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cylinderTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 二级视图 2.2：大厅进出气统计（厂家送气与归还记录表） -->
+          <div id="subView-inout" class="hidden space-y-3">
+            <div class="hz-panel-card p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <i class="ph ph-table text-sky-400 text-base"></i>大厅进出气记录表（厂家送气与空瓶归还台账）
+                </span>
+                <select id="filterInOutYear" onchange="hzRenderInOutTable()" class="hz-dark-input text-xs">
+                  <option value="ALL">全部年份 (2025–2026)</option>
+                  <option value="2025">2025 年批次</option>
+                  <option value="2026">2026 年批次</option>
+                </select>
+                <button id="hzBtnInlineAdd" onclick="hzAddInlineInOutRow()" class="px-3 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1 shadow-sm">
+                  <i class="ph-bold ph-plus"></i>新增行
+                </button>
+              </div>
+              <div class="text-[11px] text-slate-400 flex items-center gap-3">
+                <span><strong class="text-emerald-400">进气</strong> = 厂家送达满瓶数</span>
+                <span><strong class="text-amber-400">归还</strong> = 退回厂家空瓶数</span>
+                <span>底部自动核算 <strong class="text-sky-400">总计</strong> 与 <strong class="text-sky-400">累计净留存</strong></span>
+              </div>
+            </div>
+
+            <div class="hz-panel-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="hz-dark-table hz-inout-table">
+                  <thead>
+                    <tr>
+                      <th rowspan="2" class="bg-[#0b111e] text-slate-200 w-36">日期</th>
+                      <th colspan="4" class="bg-emerald-950/40 text-emerald-300 border-b border-emerald-800/60">进气（厂家送达数量）</th>
+                      <th colspan="3" class="bg-amber-950/40 text-amber-300 border-b border-amber-800/60">归还（空瓶退厂数量）</th>
+                      <th rowspan="2" class="bg-[#0b111e] text-slate-300 w-28">操作</th>
+                    </tr>
+                    <tr>
+                      <th class="text-amber-300 bg-[#0f172a]">氩气</th>
+                      <th class="text-purple-300 bg-[#0f172a]">氦气</th>
+                      <th class="text-sky-300 bg-[#0f172a]">氮气</th>
+                      <th class="text-cyan-300 bg-[#0f172a]">液氮（175L）</th>
+                      <th class="text-amber-300/80 bg-[#0f172a]">氩气</th>
+                      <th class="text-purple-300/80 bg-[#0f172a]">氦气</th>
+                      <th class="text-sky-300/80 bg-[#0f172a]">氮气</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inOutTbody"></tbody>
+                  <tfoot id="inOutTfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
       </section>
 
       <!-- ======================================================== -->
@@ -3025,6 +3497,311 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗 1：新增 / 修改集中供气申请（标准标况表单） ==================== -->
+  <div id="modalApplyGas" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#111827] z-10">
+        <div class="flex items-center gap-2">
+          <i id="applyModalIcon" class="ph-bold ph-pipe-wrench text-sky-400 text-lg"></i>
+          <h3 id="applyModalTitle" class="font-bold text-sm text-slate-100">集中供气用气申请单（标况 NL/min · Nm³）</h3>
+        </div>
+        <button onclick="hzCloseApplyModal()" class="text-slate-400 hover:text-slate-200"><i class="ph-bold ph-x text-base"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <!-- 微信群文本一键粘贴解析（新增时显示，编辑时可收起或辅助使用） -->
+        <div id="wechatParseBox" class="p-3 rounded-lg bg-sky-950/30 border border-sky-500/30 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-sky-300 flex items-center gap-1.5">
+              <i class="ph-fill ph-wechat-logo text-emerald-400 text-base"></i>
+              微信报备文本一键解析（自动换算为标况 NL/min · Nm³）
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="hzFillWechatSample(1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px]">示例1(仅填流量)</button>
+              <button type="button" onclick="hzFillWechatSample(2)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px]">示例2(冷却算错)</button>
+              <button type="button" onclick="hzFillWechatSample(3)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-[11px]">示例3(吹扫余量)</button>
+              <button type="button" onclick="hzFillWechatSample(4)" class="px-2 py-0.5 rounded bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-[11px]">示例4(无ODH高危)</button>
+            </div>
+          </div>
+          <textarea id="wechatRawInput" rows="2" placeholder="粘贴微信报备文字，如：2026年12月3日207样品环境实验室用气，类别：氮气，作用：冷却，设备：温湿度控制器，时间段：11:00-21:00，流量：3 NL/min..." class="hz-dark-input w-full text-xs leading-relaxed"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="hzParseWechatText()" class="px-3 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-semibold flex items-center gap-1">
+              <i class="ph-bold ph-lightning"></i>智能识别填表
+            </button>
+          </div>
+        </div>
+
+        <form id="formCentralGas" onsubmit="hzSubmitCentralGas(event)" class="space-y-3.5">
+          <!-- 第 1 行：用气日期 + 用气时间段 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">用气日期 *</label>
+              <input id="inpDate" type="date" value="2026-12-03" required class="hz-dark-input w-full font-mono" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">开始时间 *</label>
+              <input id="inpStartTime" type="time" value="11:00" onchange="hzRecalcFormVolumes()" required class="hz-dark-input w-full font-mono" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">结束时间 *</label>
+              <input id="inpEndTime" type="time" value="14:00" onchange="hzRecalcFormVolumes()" required class="hz-dark-input w-full font-mono" />
+            </div>
+          </div>
+
+          <!-- 第 2 行：用气地点（二级联动：谱仪/系统/配楼实验室 + 具体房间） -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">用气地点类别 *</label>
+              <select id="inpLocCategory" onchange="hzOnLocCategoryChange()" required class="hz-dark-input w-full">
+                <option value="配楼实验室">配楼实验室</option>
+                <option value="谱仪">谱仪</option>
+                <option value="系统">系统</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-slate-400 mb-1">具体用气房间 / 线站 (选填 · 关联ODH属性)</label>
+              <select id="inpLocation" onchange="hzCheckFormOdhStatus()" class="hz-dark-input w-full"></select>
+            </div>
+          </div>
+
+          <!-- 第 3 行：用气设备 + 气体类别 + 作用 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">用气设备 *</label>
+              <input id="inpEquipment" type="text" list="connectedEquipList" placeholder="选择或输入设备名称" required class="hz-dark-input w-full" />
+              <datalist id="connectedEquipList"></datalist>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">气体类别 *</label>
+              <select id="inpGasType" onchange="hzOnGasTypeChange()" required class="hz-dark-input w-full">
+                <option value="N2">氮气 (N₂)</option>
+                <option value="Ar">氩气 (Ar)</option>
+                <option value="He">氦气 (He)</option>
+              </select>
+              <div id="arDensityHint" class="hidden text-[10px] text-amber-300 mt-1">⚠️ 氩气比空气重 1.38 倍，易低位沉降</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">用气作用 *</label>
+              <select id="inpPurpose" onchange="hzRecalcFormVolumes()" required class="hz-dark-input w-full">
+                <option value="冷却">冷却</option>
+                <option value="吹扫">吹扫</option>
+                <option value="置换">置换</option>
+                <option value="气氛保护">气氛保护</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 第 4 行：标况流量需求 (NL/min) + 标况一次实验用气量 (Nm³) -->
+          <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-300 font-semibold">标况流量与用气量（0℃, 101.325 kPa · 至少填写其中一项）</span>
+              <span id="durationEchoTag" class="font-mono text-[11px] text-sky-400">总时长: 3.0 h (180 min)</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">流量需求 (<span class="text-sky-400 font-mono">NL/min</span>)</label>
+                <div class="relative">
+                  <input id="inpFlowNl" type="number" step="any" min="0" placeholder="填写标况流量，如 3 或 30" oninput="hzRecalcFormVolumes()" class="hz-dark-input w-full font-mono pr-16" />
+                  <span class="absolute right-2.5 top-2 text-[11px] font-mono text-slate-400">NL/min</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">一次实验用气量 (<span class="text-sky-400 font-mono">Nm³</span>)</label>
+                <div class="relative">
+                  <input id="inpVolNm3" type="number" step="any" min="0" placeholder="填写标方用气量，如 2.5" oninput="hzRecalcFormVolumes()" class="hz-dark-input w-full font-mono pr-12" />
+                  <span class="absolute right-2.5 top-2 text-[11px] font-mono text-slate-400">Nm³</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 实时双向推算与偏差校验栏 -->
+            <div id="bidirCalcPreview" class="pt-1.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-400">输入流量或用气量后，系统自动执行双向标况换算与偏差校验</span>
+            </div>
+          </div>
+
+          <!-- 第 5 行：尾气排放方式 + 现场责任人及电话 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">尾气排放方式 (选填)</label>
+              <select id="inpExhaust" onchange="hzCheckExhaustSafety()" class="hz-dark-input w-full">
+                <option value="">未填写（选填）</option>
+                <option value="接排风橱">接排风橱 (推荐)</option>
+                <option value="直排室外">直排室外</option>
+                <option value="室内直排">室内直排</option>
+              </select>
+              <div id="exhaustWarnHint" class="hidden text-[10px] text-amber-300 mt-1">⚠️ 惰性气体室内直排需确保强制通风</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">现场责任人 (选填)</label>
+              <input id="inpApplicant" type="text" placeholder="姓名（选填）" class="hz-dark-input w-full" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">联系电话 (选填)</label>
+              <input id="inpPhone" type="tel" placeholder="手机/内线（选填）" class="hz-dark-input w-full font-mono" />
+            </div>
+          </div>
+
+          <!-- 无固定 ODH 报警仪硬拦截框 -->
+          <div id="odhStopWorkBox" class="hidden p-3.5 rounded-lg bg-rose-950/45 border-2 border-rose-500/70 space-y-2.5">
+            <div class="flex items-center gap-2 text-rose-300 font-bold text-xs">
+              <i class="ph-fill ph-warning-octagon text-lg text-rose-400"></i>
+              <span>【Stop-Work 安全硬拦截】该区域未安装固定式氧含量报警仪（ODH）！</span>
+            </div>
+            <p class="text-[11px] text-rose-200/90 leading-relaxed">
+              依据靶站惰性气体防窒息规定，在无固定 ODH 监测的实验间用气，必须逐项落实并勾选以下三项替代安全措施后方可提交：
+            </p>
+            <div class="space-y-1.5 text-xs text-slate-100">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="odh-chk accent-rose-500 w-3.5 h-3.5" onchange="hzValidateStopWorkChecks()" />
+                <span>① 已领用并佩戴经校准的<strong>便携式氧含量报警仪</strong></span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="odh-chk accent-rose-500 w-3.5 h-3.5" onchange="hzValidateStopWorkChecks()" />
+                <span>② 房间<strong>强制机械排风已开启</strong>且风道畅通</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="odh-chk accent-rose-500 w-3.5 h-3.5" onchange="hzValidateStopWorkChecks()" />
+                <span>③ 房间门外已悬挂<strong>“正在使用惰性气体 / 注意缺氧警示牌”</strong></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <button type="button" onclick="hzCloseApplyModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">取消</button>
+            <button id="btnSubmitCentralGas" type="submit" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold">
+              确认入表登记
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：新增 / 修改已接入集中供气设备 ==================== -->
+  <div id="modalAddConnectedDev" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-xl w-full max-w-lg shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="devModalTitle" class="font-bold text-sm text-slate-100 flex items-center gap-2">
+          <i class="ph-bold ph-plugs-connected text-emerald-400"></i>登记集中供气系统新接入设备
+        </h3>
+        <button onclick="hzCloseDeviceModal()" class="text-slate-400 hover:text-slate-200"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <form onsubmit="hzSubmitDevice(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">用气设备名称 *</label>
+            <input id="devName" type="text" placeholder="如：手套箱 / 样品台吹扫" required class="hz-dark-input w-full" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">所属系统 *</label>
+            <input id="devSystem" type="text" list="systemSuggestions" placeholder="如：多物理 / 高能非弹 / 粉末" required class="hz-dark-input w-full" />
+            <datalist id="systemSuggestions">
+              <option value="多物理"></option>
+              <option value="小角"></option>
+              <option value="样品环境"></option>
+              <option value="EMD"></option>
+              <option value="高能非弹"></option>
+              <option value="粉末"></option>
+              <option value="用户实验室"></option>
+              <option value="成像"></option>
+              <option value="高压"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">气体种类 *</label>
+            <input id="devGas" type="text" list="gasSuggestions" placeholder="如：He / Ar / N2 / Ar, He, N2" required class="hz-dark-input w-full font-mono" />
+            <datalist id="gasSuggestions">
+              <option value="He"></option>
+              <option value="Ar"></option>
+              <option value="N2"></option>
+              <option value="Ar, He, N2"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">接入时间 *</label>
+            <input id="devDate" type="text" placeholder="如：2026.12.3" required class="hz-dark-input w-full font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">用气流量要求 (l/min)</label>
+            <input id="devFlow" type="text" placeholder="如：10L/min 或 500L/年（无则留空）" class="hz-dark-input w-full font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">用气压力 (Mpa) *</label>
+            <input id="devPressure" type="text" placeholder="如：0.4~0.6 或 0.1" required class="hz-dark-input w-full font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="hzCloseDeviceModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">取消</button>
+          <button id="btnSubmitDevModal" type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">写入接入登记表</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：登记散装气瓶 ==================== -->
+  <div id="modalAddCylinder" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-xl w-full max-w-lg shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-100 flex items-center gap-2">
+          <i class="ph-bold ph-qr-code text-emerald-400"></i>登记大厅散装气瓶（一瓶一码）
+        </h3>
+        <button onclick="hzCloseCylinderModal()" class="text-slate-400 hover:text-slate-200"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <form onsubmit="hzSubmitCylinder(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">气瓶一物一码编号 *</label>
+            <input id="cylCode" type="text" placeholder="如 CSNS-AR-028" required class="hz-dark-input w-full font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">气体类别 *</label>
+            <select id="cylGas" required class="hz-dark-input w-full">
+              <option value="Ar">氩气 (Ar · 比空气重1.38倍)</option>
+              <option value="He">氦气 (He)</option>
+              <option value="N2">氮气 (N₂)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">当前落位谱仪 / 区域 *</label>
+            <input id="cylLoc" type="text" placeholder="如 南大厅 10号线旁" required class="hz-dark-input w-full" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">空间密闭与 ODH 状态 *</label>
+            <select id="cylSpaceOdh" required class="hz-dark-input w-full">
+              <option value="OPEN">大厅开放通风区 (安全)</option>
+              <option value="CONFINED_OK">半密闭/密闭间 · 已装固定ODH</option>
+              <option value="CONFINED_NO_ODH">半密闭/密闭间 · 🔴 无固定ODH</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">当前状态 *</label>
+            <select id="cylStatus" required class="hz-dark-input w-full">
+              <option value="满瓶在用">满瓶在用</option>
+              <option value="满瓶备用">满瓶备用</option>
+              <option value="空瓶待退">空瓶待退</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">责任人 *</label>
+            <input id="cylOwner" type="text" value="王健威" required class="hz-dark-input w-full" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">防倒链与柜体/瓶身标识核查 *</label>
+          <input id="cylCheck" type="text" value="双防倒链已锁紧 · 不燃气体标识已覆盖核验" required class="hz-dark-input w-full" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="hzCloseCylinderModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">取消</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">保存入账</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 border border-slate-700 text-white text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform transition-all duration-300">
     <i id="toastIcon" class="ph ph-check-circle text-emerald-400 text-lg"></i>
     <span id="toastMsg">操作已成功执行</span>
@@ -3195,6 +3972,8 @@
       renderShiftHistoryBanner();
       applyShiftLockUI();
       updateShiftHistoryPermissionUI();
+      // 危化品与气源管控：角色切换后即时重绘写入按钮与只读徽标
+      if (typeof hzRenderAll === 'function' && hzLoadedOnce) hzRenderAll();
     }
 
     // Modal 控制函数
@@ -3849,6 +4628,7 @@
         }
       }
       if (tabKey === 'agent') renderAgentWorkspace();
+      if (tabKey === 'hazmat' && typeof hzInitModule === 'function') hzInitModule();
       if (tabKey === 'assist') {
         renderAssistCategoryTabs();
         renderAssistTable();
@@ -10897,6 +11677,1141 @@
     let isGraphRagInitialized = false;
 
   })();
+
+
+  </script>
+
+  <script>
+
+    // ==========================================================
+    // 危化品与气源管控（Hazmat & Gas Supply Control）· 前后端持久化闭环
+    // 全部标识符统一 hz 前缀，避免与主系统既有全局函数/变量冲突
+    // ==========================================================
+    const HZ_LOCATION_DICT = {
+      '配楼实验室': [
+        { name: '207样品环境实验室', hasOdh: true },
+        { name: '谱仪配楼氩气实验间', hasOdh: false },
+        { name: '化学与样品制备间 102', hasOdh: true }
+      ],
+      '谱仪': [
+        { name: 'GPPD 谱仪样品环境区', hasOdh: true },
+        { name: 'SANS 小角散射室', hasOdh: true },
+        { name: 'MPI 多物理谱仪站', hasOdh: true },
+        { name: '高能非弹谱仪样品区', hasOdh: true }
+      ],
+      '系统': [
+        { name: '低温样品环境 CCR 间', hasOdh: true },
+        { name: '地下辅助设备间 B104', hasOdh: false },
+        { name: '靶站水冷与气体分析间', hasOdh: true }
+      ]
+    };
+    const HZ_CYLINDER_STATUS_ORDER = ['满瓶在用', '满瓶备用', '空瓶待退'];
+
+    let hzCentralApps = [];
+    let hzDevices = [];
+    let hzCylinders = [];
+    let hzInOut = [];
+    let hzCurrentMainTab = 'central';
+    let hzCurrentCentralSub = 'apply';
+    let hzCurrentCylinderSub = 'dynamic';
+    let hzAddingInOut = false;
+    let hzEditingCentralId = null;
+    let hzEditingDeviceId = null;
+    var hzLoadedOnce = false;
+
+    function hzRole() {
+      return (typeof currentUser !== 'undefined' && currentUser && currentUser.role) ? currentUser.role : 'viewer';
+    }
+    function hzIsViewer() { return hzRole() === 'viewer'; }
+    function hzIsAdmin() { return hzRole() === 'admin'; }
+    function hzCanWrite() { return !hzIsViewer(); }
+    function hzTodayStr() {
+      if (typeof getLocalBeijingDateStr === 'function') return getLocalBeijingDateStr();
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function hzTimeToMin(tStr) {
+      const parts = String(tStr || '00:00').split(':').map(Number);
+      return (parts[0] || 0) * 60 + (parts[1] || 0);
+    }
+
+    // ---------- 数据加载 ----------
+    async function hzLoadAll(force = false) {
+      if (hzLoadedOnce && !force) return;
+      try {
+        const [apps, devices, cylinders, inout] = await Promise.all([
+          apiRequest('/hazmat/central-apps'),
+          apiRequest('/hazmat/connected-devices'),
+          apiRequest('/hazmat/cylinders'),
+          apiRequest('/hazmat/cylinder-inout')
+        ]);
+        hzCentralApps = apps || [];
+        hzDevices = devices || [];
+        hzCylinders = cylinders || [];
+        hzInOut = inout || [];
+        hzLoadedOnce = true;
+      } catch (error) {
+        showToast(`⚠️ 危化品台账加载失败：${error.message}`);
+        return;
+      }
+      hzRenderAll();
+    }
+
+    function hzRenderAll() {
+      hzRenderCentralTable();
+      hzRenderDevicesTable();
+      hzRenderCylinderTable();
+      hzRenderInOutTable();
+      hzUpdateSummaryKpis();
+      hzApplyRoleUI();
+    }
+
+    // ---------- 权限渲染 ----------
+    function hzApplyRoleUI() {
+      const viewer = hzIsViewer();
+      const admin = hzIsAdmin();
+      ['hzBtnApplyInlineAdd', 'hzBtnDeviceInlineAdd', 'hzBtnInlineAdd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', viewer);
+        el.disabled = viewer;
+        el.classList.toggle('opacity-50', viewer);
+        el.classList.toggle('cursor-not-allowed', viewer);
+      });
+      const viewerTag = document.getElementById('hzViewerReadOnlyTag');
+      if (viewerTag) viewerTag.classList.toggle('hidden', !viewer);
+      // 二级页签动作按钮显隐重新计算
+      hzUpdateCentralActionButtons();
+      hzUpdateCylinderActionButtons();
+      const banner = document.getElementById('hzAdminTag');
+      if (banner) banner.classList.toggle('hidden', !admin);
+    }
+
+    // ---------- 一级 / 二级 Tab ----------
+    function hzSwitchMainTab(tab) {
+      hzCurrentMainTab = tab;
+      const isCentral = tab === 'central';
+      const btnCentral = document.getElementById('tabBtnCentral');
+      const btnCylinder = document.getElementById('tabBtnCylinder');
+      if (btnCentral) btnCentral.classList.toggle('hz-active', isCentral);
+      if (btnCylinder) btnCylinder.classList.toggle('hz-active', !isCentral);
+      document.getElementById('panelCentralGas').classList.toggle('hidden', !isCentral);
+      document.getElementById('panelBulkCylinders').classList.toggle('hidden', isCentral);
+      document.getElementById('centralActions').classList.toggle('hidden', !isCentral);
+      document.getElementById('cylinderActions').classList.toggle('hidden', isCentral);
+      if (isCentral) hzUpdateCentralActionButtons();
+      else hzUpdateCylinderActionButtons();
+    }
+
+    function hzSwitchCentralSubTab(subKey) {
+      hzCurrentCentralSub = subKey;
+      document.getElementById('c2Btn-apply').classList.toggle('hz-active', subKey === 'apply');
+      document.getElementById('c2Btn-devices').classList.toggle('hz-active', subKey === 'devices');
+      document.getElementById('cSubView-apply').classList.toggle('hidden', subKey !== 'apply');
+      document.getElementById('cSubView-devices').classList.toggle('hidden', subKey !== 'devices');
+      hzUpdateCentralActionButtons();
+    }
+
+    function hzUpdateCentralActionButtons() {
+      const isApply = hzCurrentCentralSub === 'apply';
+      const viewer = hzIsViewer();
+      const exportApply = document.getElementById('btnExportCentralCsv');
+      const addApply = document.getElementById('btnOpenApplyModal');
+      const exportDev = document.getElementById('btnExportDevicesCsv');
+      const addDev = document.getElementById('btnOpenDeviceModal');
+      if (exportApply) exportApply.classList.toggle('hidden', !isApply);
+      if (addApply) { addApply.classList.toggle('hidden', !isApply || viewer); addApply.disabled = viewer; }
+      if (exportDev) exportDev.classList.toggle('hidden', isApply);
+      if (addDev) { addDev.classList.toggle('hidden', isApply || viewer); addDev.disabled = viewer; }
+    }
+
+    function hzSwitchCylinderSubTab(subKey) {
+      hzCurrentCylinderSub = subKey;
+      document.querySelectorAll('#cylinderSubTabBar .hz-l2-tab').forEach(btn => btn.classList.remove('hz-active'));
+      const activeBtn = document.getElementById(`l2Btn-${subKey}`);
+      if (activeBtn) activeBtn.classList.add('hz-active');
+      document.getElementById('subView-dynamic').classList.toggle('hidden', subKey !== 'dynamic');
+      document.getElementById('subView-inout').classList.toggle('hidden', subKey !== 'inout');
+      hzUpdateCylinderActionButtons();
+    }
+
+    function hzUpdateCylinderActionButtons() {
+      const isDynamic = hzCurrentCylinderSub === 'dynamic';
+      const isInOut = hzCurrentCylinderSub === 'inout';
+      const viewer = hzIsViewer();
+      const addCyl = document.getElementById('btnAddCylinderDynamic');
+      const expInOut = document.getElementById('btnExportInOutCsv');
+      const addInOut = document.getElementById('btnAddInOutRecord');
+      if (addCyl) { addCyl.classList.toggle('hidden', !isDynamic || viewer); addCyl.disabled = viewer; }
+      if (expInOut) expInOut.classList.toggle('hidden', !isInOut);
+      if (addInOut) { addInOut.classList.toggle('hidden', !isInOut || viewer); addInOut.disabled = viewer; }
+      const inlineAdd = document.getElementById('hzBtnInlineAdd');
+      if (inlineAdd) inlineAdd.classList.toggle('hidden', !isInOut || viewer);
+    }
+
+    // ---------- KPI 汇总 ----------
+    function hzUpdateSummaryKpis() {
+      let totalVol = 0, n2Vol = 0, arVol = 0, heVol = 0, odhRisks = 0;
+      hzCentralApps.forEach(r => {
+        const vol = Number(r.reqVolNm3) || 0;
+        totalVol += vol;
+        if (r.gasType === 'N2') n2Vol += vol;
+        if (r.gasType === 'Ar') arVol += vol;
+        if (r.gasType === 'He') heVol += vol;
+        if (!r.hasFixedOdh) odhRisks++;
+      });
+      hzCylinders.forEach(c => {
+        if (c.spaceType === 'CONFINED_NO_ODH') odhRisks++;
+      });
+
+      const points = [];
+      hzCentralApps.forEach(r => {
+        const s = hzTimeToMin(r.startTime);
+        const e = hzTimeToMin(r.endTime);
+        if (e > s) points.push({ s, e, flow: Number(r.flowNl) || 0 });
+      });
+      let maxFlow = 0, maxCount = 0, bestWindow = '--';
+      for (let t = 0; t < 1440; t += 15) {
+        let curFlow = 0, curCount = 0;
+        points.forEach(p => { if (t >= p.s && t < p.e) { curFlow += p.flow; curCount++; } });
+        if (curFlow > maxFlow) {
+          maxFlow = curFlow;
+          maxCount = curCount;
+          bestWindow = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} (${maxCount}台并发)`;
+        }
+      }
+
+      const totals = hzCalcInOutTotals(hzInOut);
+      const netAll = (totals.arIn + totals.heIn + totals.n2In + totals.ln2In)
+        - (totals.arOut + totals.heOut + totals.n2Out);
+      const uniqueSystems = new Set(hzDevices.map(d => d.system)).size;
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('kpiTotalVol', totalVol.toFixed(2));
+      const breakdown = document.getElementById('kpiGasBreakdown');
+      if (breakdown) {
+        breakdown.innerHTML = `
+          <span class="text-sky-400">N₂: ${n2Vol.toFixed(2)} Nm³</span>
+          <span>|</span>
+          <span class="text-amber-400">Ar: ${arVol.toFixed(2)} Nm³</span>
+          <span>|</span>
+          <span class="text-purple-400">He: ${heVol.toFixed(2)} Nm³</span>`;
+      }
+      setText('kpiPeakFlow', maxFlow.toFixed(1));
+      const peak = document.getElementById('kpiPeakWindow');
+      if (peak) peak.innerHTML = `峰值时段: <span class="font-mono text-slate-300">${bestWindow}</span>`;
+      setText('kpiOdhRiskCount', String(odhRisks));
+      setText('kpiConnectedDevCount', String(hzDevices.length));
+      setText('hzKpiDevUnit', `台/套 (覆盖 ${uniqueSystems} 个系统)`);
+      setText('kpiNetBreakdown', `散装瓶累计净留存: ${netAll >= 0 ? '+' + netAll : netAll} 瓶`);
+
+      setText('countCentralBadge', String(hzCentralApps.length));
+      setText('c2Badge-apply', String(hzCentralApps.length));
+      setText('c2Badge-devices', String(hzDevices.length));
+      setText('countCylinderBadge', String(hzCylinders.length));
+      setText('l2Badge-dynamic', String(hzCylinders.length));
+      setText('l2Badge-inout', String(hzInOut.length));
+      setText('sidebarHazmatBadge', `${hzCentralApps.length}条/${odhRisks}预警`);
+    }
+
+    // ---------- Tab 1.1：用气申请台账 ----------
+    function hzCentralRowHtml(r) {
+      const canWrite = hzCanWrite();
+      const isAdmin = hzIsAdmin();
+      const gasBadge = r.gasType === 'N2'
+        ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono font-semibold">氮气 N₂</span>'
+        : r.gasType === 'Ar'
+        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono font-semibold">氩气 Ar</span>'
+        : '<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono font-semibold">氦气 He</span>';
+
+      const purposeColor = r.purpose === '冷却'
+        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+        : (r.purpose === '吹扫' || r.purpose === '置换')
+        ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+        : 'bg-slate-800 text-slate-300 border-slate-700';
+
+      const flow = Number(r.flowNl) || 0;
+      const reqVol = Number(r.reqVolNm3) || 0;
+      const calcVol = Number(r.calcVolNm3) || 0;
+      const flowHtml = r.flowSource === 'AUTO'
+        ? `<div class="font-mono text-sky-300 font-bold">${flow.toFixed(2)} <span class="text-[10px] font-normal">NL/min</span></div>
+           <span class="text-[10px] px-1 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">系统反推</span>`
+        : `<div class="font-mono text-sky-400 font-bold">${flow.toFixed(2)} <span class="text-[10px] font-normal">NL/min</span></div>
+           <div class="text-[10px] text-slate-400">手填标况</div>`;
+
+      const diff = reqVol - calcVol;
+      let volHtml;
+      if (r.volSource === 'AUTO') {
+        volHtml = `<div class="font-mono font-bold text-emerald-400">${reqVol.toFixed(2)} <span class="text-[10px] font-normal">Nm³</span></div>
+                   <span class="text-[10px] px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">系统推算</span>`;
+      } else if (Math.abs(diff) > 0.15 && (r.purpose === '吹扫' || r.purpose === '置换') && diff > 0) {
+        volHtml = `<div class="font-mono font-bold text-slate-100">${reqVol.toFixed(2)} <span class="text-[10px] font-normal">Nm³</span></div>
+                   <div class="text-[10px] text-emerald-300 mt-0.5">✓ 含${r.purpose}余量</div>`;
+      } else if (Math.abs(diff) > 0.15) {
+        volHtml = `<div class="font-mono font-bold text-rose-400">${reqVol.toFixed(2)} <span class="text-[10px] font-normal">Nm³</span></div>
+                   <div class="text-[10px] text-rose-300 bg-rose-500/15 border border-rose-500/30 px-1 py-0.2 rounded mt-0.5 inline-block">
+                     ⚠️ 偏差 ${diff > 0 ? '+' : ''}${diff.toFixed(2)}
+                   </div>
+                   <div class="text-[10px] text-slate-400">理论: ${calcVol.toFixed(2)}</div>`;
+      } else {
+        volHtml = `<div class="font-mono font-bold text-slate-100">${reqVol.toFixed(2)} <span class="text-[10px] font-normal">Nm³</span></div>
+                   <div class="text-[10px] text-slate-400">核验一致</div>`;
+      }
+
+      const exhaustRisk = r.exhaust === '室内直排' && (r.gasType === 'Ar' || r.gasType === 'N2');
+      const exhaustHtml = r.exhaust
+        ? `<div class="text-[11px] ${exhaustRisk ? 'text-amber-300 font-semibold' : 'text-slate-300'}">${r.exhaust}</div>`
+        : '';
+      const odhHtml = r.location
+        ? (r.hasFixedOdh
+            ? '<span class="inline-flex items-center gap-1 text-emerald-400 text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>固定ODH在线</span>'
+            : '<span class="inline-flex items-center gap-1 text-rose-300 bg-rose-500/20 border border-rose-500/40 px-1 py-0.2 rounded text-[10px] font-bold"><i class="ph-fill ph-warning-octagon"></i>无固定ODH</span>')
+        : '<span class="inline-flex items-center gap-1 text-slate-400 text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>未指定具体房间</span>';
+      const safetyHtml = `${exhaustHtml}<div class="mt-0.5">${odhHtml}</div>`;
+
+      const actionHtml = canWrite
+        ? `<div class="inline-flex items-center gap-1">
+             <button onclick="hzOpenEditCentralModal(${r.id})" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-600/25 text-sky-400 border border-slate-700 hover:border-sky-500/50 text-[11px] inline-flex items-center gap-1" title="修改此条申请">
+               <i class="ph ph-pencil-simple"></i>修改
+             </button>
+             ${isAdmin ? `<button onclick="hzDeleteCentralRecord(${r.id})" class="text-slate-500 hover:text-rose-400 p-1" title="删除记录"><i class="ph ph-trash text-sm"></i></button>` : ''}
+           </div>`
+        : '<span class="text-[11px] text-slate-500">只读</span>';
+
+      return `
+        <tr class="${r.hasFixedOdh ? '' : 'hz-row-odh-danger'}">
+          <td class="font-mono text-slate-300 whitespace-nowrap">${r.date}</td>
+          <td class="font-mono whitespace-nowrap">
+            <div class="text-slate-200">${r.startTime}–${r.endTime}</div>
+            <div class="text-[10px] text-slate-400">共 ${(Number(r.durationH) || 0).toFixed(1)} h</div>
+          </td>
+          <td>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">${r.locCategory}</span>
+            ${r.location ? `<div class="font-semibold text-slate-100 mt-0.5">${r.location}</div>` : ''}
+          </td>
+          <td class="text-slate-200 font-medium">${r.equipment || '-'}</td>
+          <td class="whitespace-nowrap">${gasBadge}</td>
+          <td class="whitespace-nowrap"><span class="px-1.5 py-0.5 rounded border text-[11px] font-medium ${purposeColor}">${r.purpose}</span></td>
+          <td class="whitespace-nowrap">${flowHtml}</td>
+          <td class="whitespace-nowrap">${volHtml}</td>
+          <td class="whitespace-nowrap">${safetyHtml}</td>
+          <td class="whitespace-nowrap">
+            ${r.applicant ? `<div class="font-medium text-slate-200">${r.applicant}</div>` : ''}
+            ${r.phone ? `<div class="text-[10px] font-mono text-slate-400">${r.phone}</div>` : ''}
+            ${(!r.applicant && !r.phone) ? '<span class="text-[11px] text-slate-500">未填写</span>' : ''}
+          </td>
+          <td class="text-right whitespace-nowrap">${actionHtml}</td>
+        </tr>`;
+    }
+
+    function hzRenderCentralTable() {
+      const tbody = document.getElementById('centralGasTbody');
+      if (!tbody) return;
+      const catF = document.getElementById('filterCentralLocCat').value;
+      const typeF = document.getElementById('filterCentralGasType').value;
+      const purpF = document.getElementById('filterCentralPurpose').value;
+      const kw = document.getElementById('filterCentralKeyword').value.trim().toLowerCase();
+      const filtered = hzCentralApps.filter(r => {
+        if (catF !== 'ALL' && r.locCategory !== catF) return false;
+        if (typeF !== 'ALL' && r.gasType !== typeF) return false;
+        if (purpF !== 'ALL' && r.purpose !== purpF) return false;
+        if (kw && !`${r.location} ${r.equipment} ${r.applicant} ${r.phone}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      tbody.innerHTML = filtered.length
+        ? filtered.map(hzCentralRowHtml).join('')
+        : '<tr><td colspan="11" class="py-8 text-center text-slate-500">暂无符合条件的用气申请记录</td></tr>';
+    }
+
+    // ---------- Tab 1.2：设备接入登记表 ----------
+    function hzRenderDevicesTable() {
+      const tbody = document.getElementById('connectedDevicesTbody');
+      if (!tbody) return;
+      const sysF = document.getElementById('filterDevSystem').value;
+      const gasF = document.getElementById('filterDevGas').value;
+      const kw = document.getElementById('filterDevKeyword').value.trim().toLowerCase();
+      const canWrite = hzCanWrite();
+      const isAdmin = hzIsAdmin();
+      const filtered = hzDevices.filter(d => {
+        if (sysF !== 'ALL' && d.system !== sysF) return false;
+        if (gasF !== 'ALL' && !String(d.gas).includes(gasF)) return false;
+        if (kw && !`${d.equipment} ${d.system} ${d.gas}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      tbody.innerHTML = filtered.length ? filtered.map((d, idx) => {
+        let gasBadge;
+        if (String(d.gas).includes(',')) {
+          gasBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-semibold">${d.gas}</span>`;
+        } else if (d.gas === 'He') {
+          gasBadge = '<span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono font-semibold">He</span>';
+        } else if (d.gas === 'Ar') {
+          gasBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono font-semibold">Ar</span>';
+        } else {
+          gasBadge = `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono font-semibold">${d.gas}</span>`;
+        }
+        const actionHtml = canWrite
+          ? `<div class="inline-flex items-center gap-1">
+               <button onclick="hzOpenEditDeviceModal(${d.id})" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-600/25 text-sky-400 border border-slate-700 hover:border-sky-500/50 text-[11px] inline-flex items-center gap-1" title="修改此设备">
+                 <i class="ph ph-pencil-simple"></i>修改
+               </button>
+               ${isAdmin ? `<button onclick="hzDeleteDevice(${d.id})" class="text-slate-500 hover:text-rose-400 p-1" title="删除此设备记录"><i class="ph ph-trash text-sm"></i></button>` : ''}
+             </div>`
+          : '<span class="text-[11px] text-slate-500">只读</span>';
+        return `
+          <tr>
+            <td class="text-center font-mono text-slate-400">${idx + 1}</td>
+            <td class="font-semibold text-slate-100">${d.equipment}</td>
+            <td><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium">${d.system}</span></td>
+            <td>${gasBadge}</td>
+            <td class="font-mono text-slate-300">${d.date || '-'}</td>
+            <td class="font-mono ${d.flow ? 'text-sky-400 font-semibold' : 'text-slate-600'}">${d.flow || '-'}</td>
+            <td class="font-mono text-emerald-400 font-semibold">${d.pressure || '-'}</td>
+            <td class="text-right whitespace-nowrap">${actionHtml}</td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="8" class="py-8 text-center text-slate-500">暂无符合条件的接入设备记录</td></tr>';
+
+      const dl = document.getElementById('connectedEquipList');
+      if (dl) {
+        const names = Array.from(new Set([
+          ...hzDevices.map(d => d.equipment),
+          '温湿度控制器设备', '氮气冷却系统', '气氛保护高温炉'
+        ]));
+        dl.innerHTML = names.map(name => `<option value="${name}"></option>`).join('');
+      }
+    }
+
+    // ---------- Tab 2.1：散装气瓶动态台账 ----------
+    function hzRenderCylinderTable() {
+      const tbody = document.getElementById('cylinderTbody');
+      if (!tbody) return;
+      const gasF = document.getElementById('filterCylGas').value;
+      const stF = document.getElementById('filterCylStatus').value;
+      const kw = document.getElementById('filterCylKeyword').value.trim().toLowerCase();
+      const canWrite = hzCanWrite();
+      const isAdmin = hzIsAdmin();
+      const filtered = hzCylinders.filter(c => {
+        if (gasF !== 'ALL' && c.gasType !== gasF) return false;
+        if (stF !== 'ALL' && c.status !== stF) return false;
+        if (kw && !`${c.code} ${c.location} ${c.owner}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      tbody.innerHTML = filtered.length ? filtered.map(c => {
+        const isDanger = c.spaceType === 'CONFINED_NO_ODH';
+        const gasInfo = c.gasType === 'Ar'
+          ? `<div><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono font-bold">氩气 Ar</span></div>
+             <div class="text-[10px] text-amber-300 mt-1 font-medium">⚠️ 比空气重 1.38 倍，易低位沉降</div>`
+          : c.gasType === 'He'
+          ? `<div><span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono font-bold">氦气 He</span></div>
+             <div class="text-[10px] text-slate-400 mt-1">高纯惰性载气/检漏气</div>`
+          : `<div><span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono font-bold">氮气 N₂</span></div>
+             <div class="text-[10px] text-slate-400 mt-1">高浓度排氧窒息风险</div>`;
+        const spaceHtml = c.spaceType === 'OPEN'
+          ? '<span class="text-emerald-400 text-xs">🟢 大厅开放通风区</span>'
+          : c.spaceType === 'CONFINED_OK'
+          ? '<span class="text-sky-400 text-xs">🔵 密闭间 · 固定 ODH 在线</span>'
+          : '<span class="inline-flex items-center gap-1 text-rose-300 bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 rounded text-[11px] font-bold"><i class="ph-fill ph-warning"></i>冲突：无ODH密闭间存放</span>';
+        const statusBadge = c.status === '满瓶在用'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : c.status === '满瓶备用'
+          ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+          : 'bg-slate-800 text-slate-400 border-slate-700';
+        const actionHtml = canWrite
+          ? `<div class="inline-flex items-center gap-1">
+               <button onclick="hzCycleCylinderStatus(${c.id})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-400 border border-slate-700" title="切换气瓶状态">切换状态</button>
+               ${isAdmin ? `<button onclick="hzDeleteCylinder(${c.id})" class="text-slate-500 hover:text-rose-400 p-1" title="删除气瓶记录"><i class="ph ph-trash text-sm"></i></button>` : ''}
+             </div>`
+          : '<span class="text-[11px] text-slate-500">只读</span>';
+        return `
+          <tr class="${isDanger ? 'hz-row-odh-danger' : ''}">
+            <td class="font-mono font-bold text-slate-100">${c.code}</td>
+            <td>${gasInfo}</td>
+            <td class="font-medium text-slate-200">${c.location}</td>
+            <td>${spaceHtml}</td>
+            <td><span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${statusBadge}">${c.status}</span></td>
+            <td class="text-slate-300 text-xs">${c.safetyCheck || '-'}</td>
+            <td class="font-medium text-slate-200">${c.owner || '-'}</td>
+            <td class="text-right">${actionHtml}</td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="8" class="py-8 text-center text-slate-500">暂无符合条件的气瓶记录</td></tr>';
+    }
+
+    // ---------- Tab 2.2：大厅进出气统计 ----------
+    function hzCalcInOutTotals(list) {
+      return list.reduce((acc, r) => {
+        acc.arIn += (r.arIn || 0);
+        acc.heIn += (r.heIn || 0);
+        acc.n2In += (r.n2In || 0);
+        acc.ln2In += (r.ln2In || 0);
+        acc.arOut += (r.arOut || 0);
+        acc.heOut += (r.heOut || 0);
+        acc.n2Out += (r.n2Out || 0);
+        return acc;
+      }, { arIn: 0, heIn: 0, n2In: 0, ln2In: 0, arOut: 0, heOut: 0, n2Out: 0 });
+    }
+
+    function hzGetFilteredInOut() {
+      const yearEl = document.getElementById('filterInOutYear');
+      const yearF = yearEl ? yearEl.value : 'ALL';
+      return hzInOut.filter(r => (yearF === 'ALL' ? true : String(r.date).startsWith(yearF)));
+    }
+
+    function hzRenderInOutTable() {
+      const tbody = document.getElementById('inOutTbody');
+      if (!tbody) return;
+      const filtered = hzGetFilteredInOut();
+      const fmtVal = (v, cls) => (v !== null && v !== undefined && v !== 0)
+        ? `<span class="${cls} font-bold">${v}</span>`
+        : '<span class="text-slate-700">-</span>';
+      const isAdmin = hzIsAdmin();
+      let rowsHtml = filtered.map(r => `
+        <tr>
+          <td class="text-slate-200 font-semibold">${r.date}</td>
+          <td>${fmtVal(r.arIn, 'text-amber-400')}</td>
+          <td>${fmtVal(r.heIn, 'text-purple-400')}</td>
+          <td>${fmtVal(r.n2In, 'text-sky-400')}</td>
+          <td>${fmtVal(r.ln2In, 'text-cyan-300')}</td>
+          <td>${fmtVal(r.arOut, 'text-amber-300/80')}</td>
+          <td>${fmtVal(r.heOut, 'text-purple-300/80')}</td>
+          <td>${fmtVal(r.n2Out, 'text-sky-300/80')}</td>
+          <td>
+            ${isAdmin
+              ? `<button onclick="hzDeleteInOutRecord(${r.id})" class="text-slate-500 hover:text-rose-400 p-1" title="删除此行"><i class="ph ph-trash text-sm"></i></button>`
+              : '<span class="text-[11px] text-slate-600">-</span>'}
+          </td>
+        </tr>`).join('');
+
+      if (hzAddingInOut) {
+        rowsHtml += `
+          <tr id="inlineNewInOutRow" class="bg-sky-950/35">
+            <td><input id="newRowDate" type="date" value="${hzTodayStr()}" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input w-32 text-xs" /></td>
+            <td><input id="newRowArIn" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-amber-300" /></td>
+            <td><input id="newRowHeIn" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-purple-300" /></td>
+            <td><input id="newRowN2In" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-sky-300" /></td>
+            <td><input id="newRowLn2In" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-cyan-300" /></td>
+            <td><input id="newRowArOut" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-amber-200" /></td>
+            <td><input id="newRowHeOut" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-purple-200" /></td>
+            <td><input id="newRowN2Out" type="number" min="0" placeholder="0" oninput="hzRenderInOutFooter()" onkeydown="hzHandleInlineRowKey(event)" class="hz-inline-cell-input text-sky-200" /></td>
+            <td>
+              <div class="inline-flex items-center gap-1">
+                <button onclick="hzSaveInlineInOutRow()" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold" title="保存该行">保存</button>
+                <button onclick="hzCancelInlineInOutRow()" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="取消">✕</button>
+              </div>
+            </td>
+          </tr>`;
+      }
+      tbody.innerHTML = rowsHtml;
+      hzRenderInOutFooter();
+    }
+
+    function hzRenderInOutFooter() {
+      const tfoot = document.getElementById('inOutTfoot');
+      if (!tfoot) return;
+      const filtered = hzGetFilteredInOut();
+      const t = hzCalcInOutTotals(filtered);
+      if (hzAddingInOut && document.getElementById('newRowArIn')) {
+        const readInt = (id) => {
+          const el = document.getElementById(id);
+          return el ? Math.max(0, parseInt(el.value, 10) || 0) : 0;
+        };
+        t.arIn += readInt('newRowArIn'); t.heIn += readInt('newRowHeIn'); t.n2In += readInt('newRowN2In');
+        t.ln2In += readInt('newRowLn2In'); t.arOut += readInt('newRowArOut'); t.heOut += readInt('newRowHeOut');
+        t.n2Out += readInt('newRowN2Out');
+      }
+      const displayCount = filtered.length + (hzAddingInOut ? 1 : 0);
+      tfoot.innerHTML = `
+        <tr>
+          <td class="text-slate-100">总计 (${displayCount}批次)</td>
+          <td class="text-amber-400 text-sm">${t.arIn}</td>
+          <td class="text-purple-400 text-sm">${t.heIn}</td>
+          <td class="text-sky-400 text-sm">${t.n2In}</td>
+          <td class="text-cyan-300 text-sm">${t.ln2In}</td>
+          <td class="text-amber-300 text-sm">${t.arOut}</td>
+          <td class="text-purple-300 text-sm">${t.heOut}</td>
+          <td class="text-sky-300 text-sm">${t.n2Out}</td>
+          <td class="text-[10px] text-slate-400 font-normal">自动汇总</td>
+        </tr>
+        <tr class="bg-sky-950/20">
+          <td class="text-sky-300 text-xs">净留存 (进-退)</td>
+          <td colspan="4" class="text-left pl-4 text-xs text-slate-300 font-normal">
+            氩气净增: <strong class="text-amber-400 font-mono">+${t.arIn - t.arOut}</strong> 瓶 &nbsp;|&nbsp;
+            氦气净增: <strong class="text-purple-400 font-mono">+${t.heIn - t.heOut}</strong> 瓶 &nbsp;|&nbsp;
+            氮气净增: <strong class="text-sky-400 font-mono">+${t.n2In - t.n2Out}</strong> 瓶
+          </td>
+          <td colspan="4" class="text-right pr-4 text-xs text-emerald-400 font-semibold">
+            累计在厅周转净差额: +${(t.arIn + t.heIn + t.n2In) - (t.arOut + t.heOut + t.n2Out)} 瓶
+          </td>
+        </tr>`;
+    }
+
+    // ---------- 进出气行内新增 ----------
+    function hzAddInlineInOutRow() {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权录入进出气记录');
+      if (hzAddingInOut) {
+        const first = document.getElementById('newRowArIn');
+        if (first) first.focus();
+        return showToast('请先填写并保存当前新增行');
+      }
+      const yearEl = document.getElementById('filterInOutYear');
+      if (yearEl) yearEl.value = 'ALL';
+      hzAddingInOut = true;
+      hzRenderInOutTable();
+      const first = document.getElementById('newRowArIn');
+      if (first) first.focus();
+    }
+    function hzCancelInlineInOutRow() {
+      hzAddingInOut = false;
+      hzRenderInOutTable();
+    }
+    function hzHandleInlineRowKey(e) {
+      if (e.key === 'Enter') { e.preventDefault(); hzSaveInlineInOutRow(); }
+      else if (e.key === 'Escape') { hzCancelInlineInOutRow(); }
+    }
+    async function hzSaveInlineInOutRow() {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权录入进出气记录');
+      const rawDate = document.getElementById('newRowDate').value;
+      if (!rawDate) return showToast('请选择送气/归还日期');
+      const [y, m, d] = rawDate.split('-');
+      const fmtDate = `${y}/${Number(m)}/${Number(d)}`;
+      const toIntOrNull = (id) => {
+        const v = parseInt(document.getElementById(id).value, 10);
+        return (!isNaN(v) && v > 0) ? v : null;
+      };
+      const body = {
+        record_date: fmtDate,
+        ar_in: toIntOrNull('newRowArIn'),
+        he_in: toIntOrNull('newRowHeIn'),
+        n2_in: toIntOrNull('newRowN2In'),
+        ln2_in: toIntOrNull('newRowLn2In'),
+        ar_out: toIntOrNull('newRowArOut'),
+        he_out: toIntOrNull('newRowHeOut'),
+        n2_out: toIntOrNull('newRowN2Out')
+      };
+      if ([body.ar_in, body.he_in, body.n2_in, body.ln2_in, body.ar_out, body.he_out, body.n2_out].every(v => v === null)) {
+        return showToast('请至少填写一项进气或归还数量');
+      }
+      try {
+        await apiRequest('/hazmat/cylinder-inout', { method: 'POST', body });
+        hzAddingInOut = false;
+        await hzReloadInOut();
+        showToast(`已成功新增 ${fmtDate} 进出气记录，总计已自动更新`);
+      } catch (error) {
+        showToast(`⚠️ ${error.message}`);
+      }
+    }
+    async function hzReloadInOut() {
+      try {
+        hzInOut = await apiRequest('/hazmat/cylinder-inout');
+        hzRenderInOutTable();
+        hzUpdateSummaryKpis();
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+
+    // ---------- 表单联动：地点 / 气体 / 尾气 / 双向算量 ----------
+    function hzOnLocCategoryChange(targetRoomName = '') {
+      const catEl = document.getElementById('inpLocCategory');
+      if (!catEl) return;
+      const rooms = HZ_LOCATION_DICT[catEl.value] || [];
+      const roomSel = document.getElementById('inpLocation');
+      roomSel.innerHTML = '<option value="" data-odh="true">不指定具体房间（选填）</option>' + rooms.map(r => `
+        <option value="${r.name}" data-odh="${r.hasOdh}">
+          ${r.name} [${r.hasOdh ? '🟢 已装固定ODH' : '🔴 无固定ODH'}]
+        </option>`).join('');
+      if (targetRoomName && rooms.some(r => r.name === targetRoomName)) roomSel.value = targetRoomName;
+      else roomSel.value = '';
+      hzCheckFormOdhStatus();
+    }
+    function hzOnGasTypeChange() {
+      const gas = document.getElementById('inpGasType').value;
+      document.getElementById('arDensityHint').classList.toggle('hidden', gas !== 'Ar');
+      hzCheckExhaustSafety();
+    }
+    function hzCheckExhaustSafety() {
+      const gas = document.getElementById('inpGasType').value;
+      const ex = document.getElementById('inpExhaust').value;
+      const showWarn = (ex === '室内直排') && (gas === 'Ar' || gas === 'N2');
+      document.getElementById('exhaustWarnHint').classList.toggle('hidden', !showWarn);
+    }
+    function hzFillWechatSample(num) {
+      const box = document.getElementById('wechatRawInput');
+      if (num === 1) box.value = '2026年12月3日207样品环境实验室用气，类别：氮气，作用：冷却，设备：温湿度控制器设备，用气时间段：11:00-21:00，载气流量：最大3000sccm';
+      else if (num === 2) box.value = '2026年12月3日207样品环境实验室，设备：氮气冷却系统，作用：冷却，用气时间段：11:00-14:00，一次实验用气量：3小时*60分钟*30SLM=6400L，载气流量：30SLM';
+      else if (num === 3) box.value = '2026年12月3日GPPD 谱仪样品环境区，类别：氦气，作用：吹扫，设备：样品腔吹扫管路，用气时间段：09:00-11:00，流量：10 NL/min，一次实验用气量：2.5 Nm3';
+      else box.value = '2026年12月3日地下辅助设备间 B104用气，类别：氩气，作用：置换，设备：焊接气氛保护罩，用气时间段：09:00-13:00，一次实验用气量：2.4 Nm3，载气流量：10 NL/min';
+      hzParseWechatText();
+    }
+    function hzParseWechatText() {
+      const text = document.getElementById('wechatRawInput').value.trim();
+      if (!text) return showToast('请先粘贴微信群报备文本');
+      const dateMatch = text.match(/(\d{4})[年\-/](\d{1,2})[月\-/](\d{1,2})/);
+      if (dateMatch) {
+        document.getElementById('inpDate').value = `${dateMatch[1]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
+      }
+      let matchedCat = null, matchedRoom = null;
+      for (const [cat, rooms] of Object.entries(HZ_LOCATION_DICT)) {
+        for (const r of rooms) {
+          if (text.includes(r.name) || (text.includes('207') && r.name.includes('207'))
+            || (text.includes('B104') && r.name.includes('B104')) || (text.includes('GPPD') && r.name.includes('GPPD'))) {
+            matchedCat = cat; matchedRoom = r.name; break;
+          }
+        }
+        if (matchedCat) break;
+      }
+      if (matchedCat) {
+        document.getElementById('inpLocCategory').value = matchedCat;
+        hzOnLocCategoryChange(matchedRoom);
+      }
+      if (/氩气/.test(text) || /\bAr\b/i.test(text)) document.getElementById('inpGasType').value = 'Ar';
+      else if (/氦气/.test(text) || /\bHe\b/i.test(text)) document.getElementById('inpGasType').value = 'He';
+      else if (/氮气/.test(text) || /N2/i.test(text)) document.getElementById('inpGasType').value = 'N2';
+      hzOnGasTypeChange();
+      if (text.includes('吹扫')) document.getElementById('inpPurpose').value = '吹扫';
+      else if (text.includes('置换')) document.getElementById('inpPurpose').value = '置换';
+      else if (text.includes('冷却')) document.getElementById('inpPurpose').value = '冷却';
+      else if (text.includes('保护')) document.getElementById('inpPurpose').value = '气氛保护';
+      const eqMatch = text.match(/设备[：:]\s*([^，,\n]+)/);
+      if (eqMatch) document.getElementById('inpEquipment').value = eqMatch[1].trim();
+      const timeMatch = text.match(/(\d{1,2})[:：](\d{2})\s*[-~至到]\s*(\d{1,2})[:：](\d{2})/);
+      if (timeMatch) {
+        document.getElementById('inpStartTime').value = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+        document.getElementById('inpEndTime').value = `${timeMatch[3].padStart(2, '0')}:${timeMatch[4]}`;
+      }
+      const flowMatch = text.match(/流量[：:][^0-9]*([\d.]+)\s*(sccm|SLM|Nl\/min|NL\/min)/i) || text.match(/([\d.]+)\s*(sccm|SLM|Nl\/min|NL\/min)/i);
+      if (flowMatch) {
+        let val = parseFloat(flowMatch[1]);
+        if (flowMatch[2].toLowerCase() === 'sccm') val = val / 1000;
+        document.getElementById('inpFlowNl').value = val;
+      } else {
+        document.getElementById('inpFlowNl').value = '';
+      }
+      const volMatch = text.match(/=\s*([\d.]+)\s*(Nm³|Nm3|m³|m3|L)/i) || text.match(/用气量[：:][^0-9]*([\d.]+)\s*(Nm³|Nm3|m³|m3|L)/i);
+      if (volMatch) {
+        let val = parseFloat(volMatch[1]);
+        if (volMatch[2].toUpperCase() === 'L') val = val / 1000;
+        document.getElementById('inpVolNm3').value = val;
+      } else {
+        document.getElementById('inpVolNm3').value = '';
+      }
+      hzRecalcFormVolumes();
+      showToast('微信文本解析完成，已自动归一化为标况 NL/min 与 Nm³！');
+    }
+    function hzRecalcFormVolumes() {
+      const s = hzTimeToMin(document.getElementById('inpStartTime').value || '00:00');
+      const e = hzTimeToMin(document.getElementById('inpEndTime').value || '00:00');
+      const durMin = e > s ? (e - s) : 0;
+      const durH = durMin / 60;
+      document.getElementById('durationEchoTag').textContent = `总时长: ${durH.toFixed(1)} h (${durMin} min)`;
+      const flowVal = parseFloat(document.getElementById('inpFlowNl').value);
+      const volVal = parseFloat(document.getElementById('inpVolNm3').value);
+      const hasFlow = !isNaN(flowVal) && flowVal > 0;
+      const hasVol = !isNaN(volVal) && volVal > 0;
+      const purpose = document.getElementById('inpPurpose').value;
+      const box = document.getElementById('bidirCalcPreview');
+      if (durMin <= 0) {
+        box.innerHTML = '<span class="text-rose-400">⚠️ 结束时间必须晚于开始时间</span>';
+        return;
+      }
+      if (hasFlow && !hasVol) {
+        const autoVol = (flowVal * durMin) / 1000;
+        box.innerHTML = `<span class="text-slate-300">已填标况流量 <strong class="font-mono text-sky-400">${flowVal.toFixed(2)} NL/min</strong></span>
+          <span class="text-emerald-400 font-semibold">➔ 系统自动推算一次用气量: <strong class="font-mono">${autoVol.toFixed(2)} Nm³</strong></span>`;
+      } else if (!hasFlow && hasVol) {
+        const autoFlow = (volVal * 1000) / durMin;
+        box.innerHTML = `<span class="text-slate-300">已填标况用气量 <strong class="font-mono text-sky-400">${volVal.toFixed(2)} Nm³</strong></span>
+          <span class="text-emerald-400 font-semibold">➔ 系统自动反推平均流量: <strong class="font-mono">${autoFlow.toFixed(2)} NL/min</strong></span>`;
+      } else if (hasFlow && hasVol) {
+        const theoVol = (flowVal * durMin) / 1000;
+        const diff = volVal - theoVol;
+        let statusTag = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">✓ 流量与体积核算一致</span>';
+        if (Math.abs(diff) > 0.15) {
+          if ((purpose === '吹扫' || purpose === '置换') && diff > 0) {
+            statusTag = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">✓ 含${purpose}前期余量 (+${diff.toFixed(2)} Nm³)</span>`;
+          } else {
+            statusTag = `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">⚠️ 算量偏差 ${diff > 0 ? '+' : ''}${diff.toFixed(2)} Nm³（理论 ${theoVol.toFixed(2)} Nm³）</span>`;
+          }
+        }
+        box.innerHTML = `<span class="text-slate-400">理论稳态耗气: <strong class="font-mono text-slate-200">${theoVol.toFixed(2)} Nm³</strong></span>${statusTag}`;
+      } else {
+        box.innerHTML = '<span class="text-amber-300/90">提示：流量需求 (NL/min) 与一次实验用气量 (Nm³) 至少填写一项</span>';
+      }
+    }
+    function hzCheckFormOdhStatus(precheck = false) {
+      const sel = document.getElementById('inpLocation');
+      if (!sel || !sel.options.length) return;
+      // 未指定具体房间（空值）视为常规安全场景，不触发 Stop-Work 拦截
+      const hasOdh = !sel.value || sel.options[sel.selectedIndex].dataset.odh === 'true';
+      const box = document.getElementById('odhStopWorkBox');
+      if (!hasOdh) {
+        box.classList.remove('hidden');
+        document.querySelectorAll('#modalApplyGas .odh-chk').forEach(c => c.checked = precheck);
+        hzValidateStopWorkChecks();
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('btnSubmitCentralGas').disabled = false;
+      }
+    }
+    function hzValidateStopWorkChecks() {
+      const chks = Array.from(document.querySelectorAll('#modalApplyGas .odh-chk'));
+      const allChecked = chks.length > 0 && chks.every(c => c.checked);
+      document.getElementById('btnSubmitCentralGas').disabled = !allChecked;
+    }
+
+    // ---------- 弹窗：用气申请 ----------
+    function hzOpenApplyModal() {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权新增用气申请');
+      hzEditingCentralId = null;
+      document.getElementById('applyModalIcon').className = 'ph-bold ph-pipe-wrench text-sky-400 text-lg';
+      document.getElementById('applyModalTitle').textContent = '新增集中供气用气申请单（标况 NL/min · Nm³）';
+      document.getElementById('btnSubmitCentralGas').textContent = '确认入表登记';
+      document.getElementById('wechatParseBox').classList.remove('hidden');
+      document.getElementById('wechatRawInput').value = '';
+      document.getElementById('inpDate').value = hzTodayStr();
+      document.getElementById('inpStartTime').value = '11:00';
+      document.getElementById('inpEndTime').value = '14:00';
+      document.getElementById('inpLocCategory').value = '配楼实验室';
+      hzOnLocCategoryChange();
+      document.getElementById('inpEquipment').value = '';
+      document.getElementById('inpGasType').value = 'N2';
+      hzOnGasTypeChange();
+      document.getElementById('inpPurpose').value = '冷却';
+      document.getElementById('inpFlowNl').value = '';
+      document.getElementById('inpVolNm3').value = '';
+      document.getElementById('inpLocation').value = '';
+      document.getElementById('inpExhaust').value = '';
+      hzCheckExhaustSafety();
+      document.getElementById('inpApplicant').value = '';
+      document.getElementById('inpPhone').value = '';
+      document.getElementById('odhStopWorkBox').classList.add('hidden');
+      document.querySelectorAll('#modalApplyGas .odh-chk').forEach(c => { c.checked = false; });
+      document.getElementById('btnSubmitCentralGas').disabled = false;
+      hzRecalcFormVolumes();
+      const modal = document.getElementById('modalApplyGas');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function hzOpenEditCentralModal(id) {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权修改用气申请');
+      const r = hzCentralApps.find(item => item.id === id);
+      if (!r) return;
+      hzEditingCentralId = id;
+      document.getElementById('applyModalIcon').className = 'ph-bold ph-pencil-simple text-sky-400 text-lg';
+      document.getElementById('applyModalTitle').textContent = `修改集中供气用气申请单（${r.date} · ${r.location || r.locCategory}）`;
+      document.getElementById('btnSubmitCentralGas').textContent = '保存修改';
+      document.getElementById('wechatParseBox').classList.add('hidden');
+      document.getElementById('inpDate').value = r.date;
+      document.getElementById('inpStartTime').value = r.startTime;
+      document.getElementById('inpEndTime').value = r.endTime;
+      document.getElementById('inpLocCategory').value = r.locCategory;
+      hzOnLocCategoryChange(r.location);
+      if (!r.hasFixedOdh) hzCheckFormOdhStatus(true);
+      document.getElementById('inpEquipment').value = r.equipment || '';
+      document.getElementById('inpGasType').value = r.gasType;
+      hzOnGasTypeChange();
+      document.getElementById('inpPurpose').value = r.purpose;
+      document.getElementById('inpFlowNl').value = r.flowSource === 'AUTO' ? '' : r.flowNl;
+      document.getElementById('inpVolNm3').value = r.volSource === 'AUTO' ? '' : r.reqVolNm3;
+      document.getElementById('inpExhaust').value = r.exhaust || '';
+      hzCheckExhaustSafety();
+      document.getElementById('inpApplicant').value = r.applicant || '';
+      document.getElementById('inpPhone').value = r.phone || '';
+      hzRecalcFormVolumes();
+      const modal = document.getElementById('modalApplyGas');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function hzCloseApplyModal() {
+      hzEditingCentralId = null;
+      const modal = document.getElementById('modalApplyGas');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    async function hzSubmitCentralGas(e) {
+      e.preventDefault();
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权提交用气申请');
+      const applyDate = document.getElementById('inpDate').value;
+      const locCategory = document.getElementById('inpLocCategory').value;
+      const equipment = document.getElementById('inpEquipment').value.trim();
+      if (!applyDate) { document.getElementById('inpDate').focus(); return showToast('请填写用气日期'); }
+      if (!locCategory) { document.getElementById('inpLocCategory').focus(); return showToast('请选择用气地点类别'); }
+      if (!equipment) { document.getElementById('inpEquipment').focus(); return showToast('请填写用气设备'); }
+      const start = document.getElementById('inpStartTime').value;
+      const end = document.getElementById('inpEndTime').value;
+      const durMin = hzTimeToMin(end) - hzTimeToMin(start);
+      if (durMin <= 0) return showToast('结束时间必须晚于开始时间');
+      const rawFlow = parseFloat(document.getElementById('inpFlowNl').value);
+      const rawVol = parseFloat(document.getElementById('inpVolNm3').value);
+      const hasFlow = !isNaN(rawFlow) && rawFlow > 0;
+      const hasVol = !isNaN(rawVol) && rawVol > 0;
+      if (!hasFlow && !hasVol) {
+        document.getElementById('inpFlowNl').focus();
+        return showToast('流量需求 (NL/min) 和一次实验用气量 (Nm³) 至少填写一个！');
+      }
+      let flowNl = 0, flowSource = 'MANUAL', reqVolNm3 = 0, volSource = 'MANUAL', calcVolNm3 = 0;
+      if (hasFlow && !hasVol) {
+        flowNl = rawFlow;
+        calcVolNm3 = (flowNl * durMin) / 1000;
+        reqVolNm3 = calcVolNm3;
+        volSource = 'AUTO';
+      } else if (!hasFlow && hasVol) {
+        reqVolNm3 = rawVol;
+        calcVolNm3 = rawVol;
+        flowNl = (reqVolNm3 * 1000) / durMin;
+        flowSource = 'AUTO';
+      } else {
+        flowNl = rawFlow;
+        reqVolNm3 = rawVol;
+        calcVolNm3 = (flowNl * durMin) / 1000;
+      }
+      const sel = document.getElementById('inpLocation');
+      const hasOdh = !sel.value || (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex].dataset.odh === 'true');
+      const body = {
+        apply_date: document.getElementById('inpDate').value,
+        start_time: start,
+        end_time: end,
+        loc_category: document.getElementById('inpLocCategory').value,
+        location: sel.value,
+        equipment: document.getElementById('inpEquipment').value.trim(),
+        gas_type: document.getElementById('inpGasType').value,
+        purpose: document.getElementById('inpPurpose').value,
+        flow_nl: flowNl,
+        flow_source: flowSource,
+        calc_vol_nm3: calcVolNm3,
+        req_vol_nm3: reqVolNm3,
+        vol_source: volSource,
+        exhaust: document.getElementById('inpExhaust').value,
+        has_fixed_odh: hasOdh,
+        applicant: document.getElementById('inpApplicant').value.trim(),
+        phone: document.getElementById('inpPhone').value.trim()
+      };
+      try {
+        if (hzEditingCentralId !== null) {
+          await apiRequest(`/hazmat/central-apps/${hzEditingCentralId}`, { method: 'PUT', body });
+          showToast('用气申请台账已成功修改并重新完成标况核算！');
+        } else {
+          await apiRequest('/hazmat/central-apps', { method: 'POST', body });
+          showToast('集中供气申请单已登记入台账（标况单位统一核算）！');
+        }
+        hzCentralApps = await apiRequest('/hazmat/central-apps');
+        hzRenderCentralTable();
+        hzUpdateSummaryKpis();
+        hzCloseApplyModal();
+      } catch (error) {
+        showToast(`⚠️ ${error.message}`);
+      }
+    }
+    async function hzDeleteCentralRecord(id) {
+      if (!hzIsAdmin()) return showToast('⚠️ 权限拦截：仅系统管理员可删除用气申请');
+      if (!confirm('确定删除该条集中供气用气申请吗？此操作不可撤销。')) return;
+      try {
+        await apiRequest(`/hazmat/central-apps/${id}`, { method: 'DELETE' });
+        hzCentralApps = await apiRequest('/hazmat/central-apps');
+        hzRenderCentralTable();
+        hzUpdateSummaryKpis();
+        showToast('已删除该条供气申请');
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+
+    // ---------- 弹窗：设备接入 ----------
+    function hzOpenDeviceModal() {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权新增接入设备');
+      hzEditingDeviceId = null;
+      document.getElementById('devModalTitle').innerHTML = '<i class="ph-bold ph-plugs-connected text-emerald-400"></i>登记集中供气系统新接入设备';
+      document.getElementById('btnSubmitDevModal').textContent = '写入接入登记表';
+      document.getElementById('devName').value = '';
+      document.getElementById('devSystem').value = '';
+      document.getElementById('devGas').value = '';
+      document.getElementById('devDate').value = hzTodayStr().replace(/-/g, '.');
+      document.getElementById('devFlow').value = '';
+      document.getElementById('devPressure').value = '';
+      const modal = document.getElementById('modalAddConnectedDev');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function hzOpenEditDeviceModal(id) {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权修改接入设备');
+      const dev = hzDevices.find(d => d.id === id);
+      if (!dev) return;
+      hzEditingDeviceId = id;
+      document.getElementById('devModalTitle').innerHTML = '<i class="ph-bold ph-pencil-simple text-sky-400"></i>修改已接入设备登记信息';
+      document.getElementById('btnSubmitDevModal').textContent = '保存修改';
+      document.getElementById('devName').value = dev.equipment;
+      document.getElementById('devSystem').value = dev.system;
+      document.getElementById('devGas').value = dev.gas;
+      document.getElementById('devDate').value = dev.date || '';
+      document.getElementById('devFlow').value = dev.flow || '';
+      document.getElementById('devPressure').value = dev.pressure || '';
+      const modal = document.getElementById('modalAddConnectedDev');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function hzCloseDeviceModal() {
+      hzEditingDeviceId = null;
+      const modal = document.getElementById('modalAddConnectedDev');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    async function hzSubmitDevice(e) {
+      e.preventDefault();
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权修改接入设备');
+      const body = {
+        equipment: document.getElementById('devName').value.trim(),
+        system_name: document.getElementById('devSystem').value.trim(),
+        gas: document.getElementById('devGas').value.trim(),
+        access_date: document.getElementById('devDate').value.trim(),
+        flow: document.getElementById('devFlow').value.trim(),
+        pressure: document.getElementById('devPressure').value.trim()
+      };
+      try {
+        if (hzEditingDeviceId !== null) {
+          await apiRequest(`/hazmat/connected-devices/${hzEditingDeviceId}`, { method: 'PUT', body });
+          showToast('接入设备信息已修改更新');
+        } else {
+          await apiRequest('/hazmat/connected-devices', { method: 'POST', body });
+          showToast('新接入集中供气设备已写入登记表');
+        }
+        hzDevices = await apiRequest('/hazmat/connected-devices');
+        hzRenderDevicesTable();
+        hzUpdateSummaryKpis();
+        hzCloseDeviceModal();
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+    async function hzDeleteDevice(id) {
+      if (!hzIsAdmin()) return showToast('⚠️ 权限拦截：仅系统管理员可删除接入设备记录');
+      if (!confirm('确定删除该条接入设备记录吗？')) return;
+      try {
+        await apiRequest(`/hazmat/connected-devices/${id}`, { method: 'DELETE' });
+        hzDevices = await apiRequest('/hazmat/connected-devices');
+        hzRenderDevicesTable();
+        hzUpdateSummaryKpis();
+        showToast('已删除该条接入设备记录');
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+
+    // ---------- 弹窗：散装气瓶 ----------
+    function hzOpenCylinderModal() {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权登记气瓶');
+      document.getElementById('cylCode').value = '';
+      document.getElementById('cylGas').value = 'Ar';
+      document.getElementById('cylLoc').value = '';
+      document.getElementById('cylSpaceOdh').value = 'OPEN';
+      document.getElementById('cylStatus').value = '满瓶在用';
+      document.getElementById('cylOwner').value = (typeof currentUser !== 'undefined' && currentUser.name) ? currentUser.name : '王健威';
+      document.getElementById('cylCheck').value = '双防倒链已锁紧 · 不燃气体标识已覆盖核验';
+      const modal = document.getElementById('modalAddCylinder');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function hzCloseCylinderModal() {
+      const modal = document.getElementById('modalAddCylinder');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    async function hzSubmitCylinder(e) {
+      e.preventDefault();
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权登记气瓶');
+      const body = {
+        code: document.getElementById('cylCode').value.trim().toUpperCase(),
+        gas_type: document.getElementById('cylGas').value,
+        location: document.getElementById('cylLoc').value.trim(),
+        space_type: document.getElementById('cylSpaceOdh').value,
+        status: document.getElementById('cylStatus').value,
+        safety_check: document.getElementById('cylCheck').value.trim(),
+        owner: document.getElementById('cylOwner').value.trim()
+      };
+      try {
+        await apiRequest('/hazmat/cylinders', { method: 'POST', body });
+        hzCylinders = await apiRequest('/hazmat/cylinders');
+        hzRenderCylinderTable();
+        hzUpdateSummaryKpis();
+        hzCloseCylinderModal();
+        showToast('散装气瓶已纳入一瓶一码动态台账');
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+    async function hzCycleCylinderStatus(id) {
+      if (!hzCanWrite()) return showToast('⚠️ 权限拦截：只读观察员无权切换气瓶状态');
+      const item = hzCylinders.find(c => c.id === id);
+      if (!item) return;
+      const idx = HZ_CYLINDER_STATUS_ORDER.indexOf(item.status);
+      const next = HZ_CYLINDER_STATUS_ORDER[(idx + 1) % HZ_CYLINDER_STATUS_ORDER.length];
+      try {
+        await apiRequest(`/hazmat/cylinders/${id}/status`, { method: 'PATCH', body: { status: next } });
+        hzCylinders = await apiRequest('/hazmat/cylinders');
+        hzRenderCylinderTable();
+        hzUpdateSummaryKpis();
+        showToast(`气瓶 ${item.code} 状态已切换为【${next}】`);
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+    async function hzDeleteCylinder(id) {
+      if (!hzIsAdmin()) return showToast('⚠️ 权限拦截：仅系统管理员可删除气瓶记录');
+      if (!confirm('确定删除该气瓶台账记录吗？')) return;
+      try {
+        await apiRequest(`/hazmat/cylinders/${id}`, { method: 'DELETE' });
+        hzCylinders = await apiRequest('/hazmat/cylinders');
+        hzRenderCylinderTable();
+        hzUpdateSummaryKpis();
+        showToast('已删除该气瓶记录');
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+    async function hzDeleteInOutRecord(id) {
+      if (!hzIsAdmin()) return showToast('⚠️ 权限拦截：仅系统管理员可删除进出气记录');
+      if (!confirm('确定删除该条进出气批次记录吗？')) return;
+      try {
+        await apiRequest(`/hazmat/cylinder-inout/${id}`, { method: 'DELETE' });
+        await hzReloadInOut();
+        showToast('已删除该条进出气批次记录');
+      } catch (error) { showToast(`⚠️ ${error.message}`); }
+    }
+
+    // ---------- CSV 导出（UTF-8 BOM） ----------
+    function hzDownloadCsv(filename, headers, rows) {
+      const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function hzExportCentralCsv() {
+      const headers = ['用气日期', '开始时间', '结束时间', '时长(h)', '地点类别', '具体地点', '用气设备', '气体类别', '作用', '流量需求(NL/min)', '流量来源', '一次实验用气量(Nm3)', '用气量来源', '尾气排放', '固定ODH报警仪', '现场责任人', '联系电话'];
+      const rows = hzCentralApps.map(r => [
+        r.date, r.startTime, r.endTime, (Number(r.durationH) || 0).toFixed(1), r.locCategory, r.location, r.equipment,
+        r.gasType, r.purpose, (Number(r.flowNl) || 0).toFixed(2), r.flowSource === 'AUTO' ? '系统反推' : '手填',
+        (Number(r.reqVolNm3) || 0).toFixed(2), r.volSource === 'AUTO' ? '系统推算' : '手填',
+        r.exhaust, r.hasFixedOdh ? '已安装' : '无固定ODH(三项已签)', r.applicant, r.phone
+      ]);
+      hzDownloadCsv(`CSNS_集中供气用气申请台账_${hzTodayStr()}.csv`, headers, rows);
+      showToast('《集中供气用气申请台账》CSV 已导出');
+    }
+    function hzExportDevicesCsv() {
+      const headers = ['序号', '用气设备名称', '所属系统', '气体种类', '接入时间', '用气流量要求(l/min)', '用气压力(Mpa)'];
+      const rows = hzDevices.map((d, i) => [i + 1, d.equipment, d.system, `"${d.gas}"`, d.date || '', d.flow || '', d.pressure || '']);
+      hzDownloadCsv(`CSNS_集中供气系统设备接入记录表_${hzTodayStr()}.csv`, headers, rows);
+      showToast('《设备接入登记表》CSV 已导出');
+    }
+    function hzExportInOutCsv() {
+      const headers = ['日期', '进气-氩气', '进气-氦气', '进气-氮气', '进气-液氮(175L)', '归还-氩气', '归还-氦气', '归还-氮气'];
+      const rows = hzInOut.map(r => [
+        r.date, r.arIn || '', r.heIn || '', r.n2In || '', r.ln2In || '', r.arOut || '', r.heOut || '', r.n2Out || ''
+      ]);
+      const t = hzCalcInOutTotals(hzInOut);
+      rows.push(['总计', t.arIn, t.heIn, t.n2In, t.ln2In, t.arOut, t.heOut, t.n2Out]);
+      hzDownloadCsv(`CSNS_大厅进出气记录表_${hzTodayStr()}.csv`, headers, rows);
+      showToast('《大厅进出气记录表》CSV 已导出');
+    }
+
+    // ---------- 初始化与 Tab 生命周期 ----------
+    function hzInitModule() {
+      const base = document.getElementById('hzBaseDate');
+      if (base) base.textContent = hzTodayStr();
+      if (!hzLoadedOnce) {
+        hzLoadAll();
+      } else {
+        hzRenderAll();
+      }
+    }
+
   </script>
 </body>
 </html>

@@ -25,6 +25,10 @@ from database import Base, SessionLocal, engine, get_db
 from models import (
     CN_TZ,
     BeamForecast,
+    BulkGasCylinder,
+    CentralGasApplication,
+    CentralGasDevice,
+    GasCylinderInOutLog,
     DutyShift,
     Event,
     EventHistory,
@@ -750,6 +754,7 @@ async def lifespan(_app: FastAPI):
         ensure_assist_param_column(db)
         ensure_shift_todo_columns(db)
         seed_database(db)
+        seed_hazmat_data(db)
         # 种子数据落库后再回填班次主档案，确保首启时历史班次同样具备 shift_records 元数据
         ensure_shift_history_schema(db)
         # 校准历史上按 UTC 入库的错位时间戳（幂等，按目标日期只执行一次）
@@ -2867,6 +2872,491 @@ def bootstrap(_user: User = Depends(get_current_user), db: Session = Depends(get
         "forecast": forecast_dict(forecast) if forecast else None,
         "stage_names": STAGE_NAMES,
     }
+
+
+# ============================================================================
+# 危化品与气源管控 RESTful API
+# ============================================================================
+HAZMAT_SEED_APPLICATIONS = [
+    {
+        "apply_date": "2026-12-02", "start_time": "11:00", "end_time": "21:00", "duration_h": 10.0,
+        "loc_category": "配楼实验室", "location": "207样品环境实验室", "equipment": "温湿度控制器设备",
+        "gas_type": "N2", "purpose": "冷却", "flow_nl": 3.0, "flow_source": "MANUAL",
+        "calc_vol_nm3": 1.8, "req_vol_nm3": 2.5, "vol_source": "MANUAL", "exhaust": "接排风橱",
+        "has_fixed_odh": True, "applicant": "张瑞", "phone": "13800138001",
+    },
+    {
+        "apply_date": "2026-12-02", "start_time": "11:00", "end_time": "14:00", "duration_h": 3.0,
+        "loc_category": "配楼实验室", "location": "207样品环境实验室", "equipment": "氮气冷却系统",
+        "gas_type": "N2", "purpose": "冷却", "flow_nl": 30.0, "flow_source": "MANUAL",
+        "calc_vol_nm3": 5.4, "req_vol_nm3": 6.4, "vol_source": "MANUAL", "exhaust": "直排室外",
+        "has_fixed_odh": True, "applicant": "黄志强", "phone": "13800138002",
+    },
+    {
+        "apply_date": "2026-12-03", "start_time": "14:30", "end_time": "19:30", "duration_h": 5.0,
+        "loc_category": "配楼实验室", "location": "谱仪配楼氩气实验间", "equipment": "气氛保护高温炉",
+        "gas_type": "Ar", "purpose": "气氛保护", "flow_nl": 5.0, "flow_source": "MANUAL",
+        "calc_vol_nm3": 1.5, "req_vol_nm3": 1.5, "vol_source": "AUTO", "exhaust": "接排风橱",
+        "has_fixed_odh": False, "applicant": "王健威", "phone": "13800138003",
+    },
+]
+HAZMAT_SEED_DEVICES = [
+    ("手套箱", "多物理", "He", "2023.1.4", "500L/年", "0.4~0.6"),
+    ("差示扫描量热仪设备", "小角", "N2", "2023.2.1", "0.05", "<0.4"),
+    ("手套箱", "样品环境", "Ar", "2023.2.2", "", "1.0"),
+    ("高温炉保护气", "EMD", "Ar", "2023.5.1", "0.2方/次", "0.1"),
+    ("手套箱", "高能非弹", "He", "2023.7.5", "200L/min", "0.4~0.6"),
+    ("样品台吹扫", "高能非弹", "Ar", "2023.7.5", "10L/min", "0.4~0.6"),
+    ("手套箱", "粉末", "He", "2023.8.14", "", "0.4~0.6"),
+    ("置换样品腔气体", "粉末", "Ar", "2023.8.14", "", "0.12"),
+    ("手套箱", "用户实验室", "Ar, He, N2", "2023.10.10", "0.1L/min", "0.1"),
+    ("样品封装、手套箱", "成像", "He", "2024.2.21", "", "0.4~0.6"),
+    ("粗准腔", "高压", "Ar", "2024.8.23", "20L/min", "0.1"),
+]
+HAZMAT_SEED_CYLINDERS = [
+    ("CSNS-AR-019", "Ar", "谱仪配楼氩气实验间 (半密闭)", "CONFINED_NO_ODH", "满瓶在用",
+     "防倒链已锁 · 已补挂便携氧报警仪", "刘宇"),
+    ("CSNS-N2-104", "N2", "南大厅 GPPD 谱仪旁", "OPEN", "满瓶在用",
+     "双防倒链锁紧 · 不燃气体标识已覆盖", "钟嘉充"),
+    ("CSNS-HE-042", "He", "北大厅 SANS 散射室门口", "CONFINED_OK", "满瓶备用",
+     "防倒链完好 · 瓶帽已旋紧", "叶培钊"),
+    ("CSNS-AR-007", "Ar", "新建厅东侧气瓶暂存区", "OPEN", "空瓶待退",
+     "瓶阀已关闭 · 挂空瓶待退牌", "王征"),
+]
+HAZMAT_SEED_INOUT = [
+    ("2025/8/16", None, 12, None, None, None, 13, None),
+    ("2025/9/4", 3, 12, 6, None, None, 18, 7),
+    ("2025/9/12", 2, 12, None, None, 2, 4, 1),
+    ("2025/11/25", 8, None, 7, None, None, None, None),
+    ("2025/12/31", 4, 6, None, None, 3, 3, None),
+    ("2026/2/7", None, 9, None, None, None, None, None),
+    ("2026/3/26", 7, None, 8, None, None, None, None),
+    ("2026/4/10", 2, None, 10, None, None, None, None),
+    ("2026/6/12", 12, 2, 2, None, None, None, None),
+    ("2026/7/24", 8, 6, 2, None, None, None, None),
+    ("2026/9/20", 7, 12, 6, None, 6, 8, 4),
+    ("2026/10/20", 8, 6, 10, None, 5, 4, 7),
+    ("2026/10/29", None, None, 7, None, None, None, 6),
+    ("2026/11/13", None, 8, 8, None, None, 10, 9),
+    ("2026/11/17", None, 10, None, None, 2, 5, None),
+    ("2026/11/20", None, 9, None, None, None, 6, 1),
+    ("2026/11/26", None, 8, None, None, None, 8, None),
+]
+
+
+def seed_hazmat_data(db: Session) -> None:
+    """首次启动时灌入危化品与气源管控的基准台账数据（幂等）。"""
+    if db.scalar(select(CentralGasApplication).limit(1)) is None:
+        db.add_all([CentralGasApplication(**row) for row in HAZMAT_SEED_APPLICATIONS])
+        db.flush()
+    if db.scalar(select(CentralGasDevice).limit(1)) is None:
+        db.add_all(
+            [
+                CentralGasDevice(
+                    equipment=equipment, system_name=system, gas=gas,
+                    access_date=access_date, flow=flow, pressure=pressure,
+                )
+                for equipment, system, gas, access_date, flow, pressure in HAZMAT_SEED_DEVICES
+            ]
+        )
+        db.flush()
+    if db.scalar(select(BulkGasCylinder).limit(1)) is None:
+        db.add_all(
+            [
+                BulkGasCylinder(
+                    code=code, gas_type=gas_type, location=location, space_type=space_type,
+                    status=status, safety_check=safety_check, owner=owner,
+                )
+                for code, gas_type, location, space_type, status, safety_check, owner in HAZMAT_SEED_CYLINDERS
+            ]
+        )
+        db.flush()
+    if db.scalar(select(GasCylinderInOutLog).limit(1)) is None:
+        db.add_all(
+            [
+                GasCylinderInOutLog(
+                    record_date=record_date, ar_in=ar_in, he_in=he_in, n2_in=n2_in,
+                    ln2_in=ln2_in, ar_out=ar_out, he_out=he_out, n2_out=n2_out,
+                )
+                for record_date, ar_in, he_in, n2_in, ln2_in, ar_out, he_out, n2_out in HAZMAT_SEED_INOUT
+            ]
+        )
+        db.flush()
+    db.commit()
+
+
+class CentralGasApplicationPayload(BaseModel):
+    apply_date: str = Field(min_length=8, max_length=20)
+    start_time: str = Field(min_length=4, max_length=10)
+    end_time: str = Field(min_length=4, max_length=10)
+    loc_category: Literal["配楼实验室", "谱仪", "系统"]
+    # 以下 4 项为轻量选填：具体房间、尾气排放、责任人、联系电话
+    location: Optional[str] = Field(default="", max_length=160)
+    equipment: str = Field(default="", max_length=160)
+    gas_type: Literal["N2", "Ar", "He"]
+    purpose: Literal["冷却", "吹扫", "置换", "气氛保护", "其他"]
+    flow_nl: float = Field(default=0.0, ge=0)
+    flow_source: Literal["MANUAL", "AUTO"] = "MANUAL"
+    calc_vol_nm3: float = Field(default=0.0, ge=0)
+    req_vol_nm3: float = Field(default=0.0, ge=0)
+    vol_source: Literal["MANUAL", "AUTO"] = "MANUAL"
+    exhaust: Optional[str] = Field(default="", max_length=20)
+    has_fixed_odh: bool = True
+    applicant: Optional[str] = Field(default="", max_length=80)
+    phone: Optional[str] = Field(default="", max_length=40)
+
+
+class CentralGasDevicePayload(BaseModel):
+    equipment: str = Field(min_length=1, max_length=160)
+    system_name: str = Field(min_length=1, max_length=80)
+    gas: str = Field(min_length=1, max_length=40)
+    access_date: str = Field(default="", max_length=40)
+    flow: str = Field(default="", max_length=80)
+    pressure: str = Field(default="", max_length=80)
+
+
+class BulkGasCylinderPayload(BaseModel):
+    code: str = Field(min_length=1, max_length=80)
+    gas_type: Literal["Ar", "He", "N2"]
+    location: str = Field(min_length=1, max_length=160)
+    space_type: Literal["OPEN", "CONFINED_OK", "CONFINED_NO_ODH"]
+    status: Literal["满瓶在用", "满瓶备用", "空瓶待退"] = "满瓶在用"
+    safety_check: str = Field(default="", max_length=255)
+    owner: str = Field(default="", max_length=80)
+
+
+class BulkGasCylinderStatusPayload(BaseModel):
+    status: Literal["满瓶在用", "满瓶备用", "空瓶待退"]
+
+
+class GasCylinderInOutPayload(BaseModel):
+    record_date: str = Field(min_length=8, max_length=20)
+    ar_in: Optional[int] = Field(default=None, ge=0)
+    he_in: Optional[int] = Field(default=None, ge=0)
+    n2_in: Optional[int] = Field(default=None, ge=0)
+    ln2_in: Optional[int] = Field(default=None, ge=0)
+    ar_out: Optional[int] = Field(default=None, ge=0)
+    he_out: Optional[int] = Field(default=None, ge=0)
+    n2_out: Optional[int] = Field(default=None, ge=0)
+
+
+def central_gas_application_dict(item: CentralGasApplication) -> dict:
+    return {
+        "id": item.id,
+        "date": item.apply_date,
+        "startTime": item.start_time,
+        "endTime": item.end_time,
+        "durationH": item.duration_h,
+        "locCategory": item.loc_category,
+        "location": item.location,
+        "equipment": item.equipment,
+        "gasType": item.gas_type,
+        "purpose": item.purpose,
+        "flowNl": item.flow_nl,
+        "flowSource": item.flow_source,
+        "calcVolNm3": item.calc_vol_nm3,
+        "reqVolNm3": item.req_vol_nm3,
+        "volSource": item.vol_source,
+        "exhaust": item.exhaust,
+        "hasFixedOdh": bool(item.has_fixed_odh),
+        "applicant": item.applicant,
+        "phone": item.phone,
+    }
+
+
+def central_gas_device_dict(item: CentralGasDevice) -> dict:
+    return {
+        "id": item.id,
+        "equipment": item.equipment,
+        "system": item.system_name,
+        "gas": item.gas,
+        "date": item.access_date,
+        "flow": item.flow,
+        "pressure": item.pressure,
+    }
+
+
+def bulk_gas_cylinder_dict(item: BulkGasCylinder) -> dict:
+    return {
+        "id": item.id,
+        "code": item.code,
+        "gasType": item.gas_type,
+        "location": item.location,
+        "spaceType": item.space_type,
+        "status": item.status,
+        "safetyCheck": item.safety_check,
+        "owner": item.owner,
+    }
+
+
+def gas_cylinder_inout_dict(item: GasCylinderInOutLog) -> dict:
+    return {
+        "id": item.id,
+        "date": item.record_date,
+        "arIn": item.ar_in,
+        "heIn": item.he_in,
+        "n2In": item.n2_in,
+        "ln2In": item.ln2_in,
+        "arOut": item.ar_out,
+        "heOut": item.he_out,
+        "n2Out": item.n2_out,
+    }
+
+
+def _apply_central_gas_derivations(item: CentralGasApplication) -> None:
+    """由起止时间与流量/用气量双向推导时长、理论耗气量与缺失一侧。"""
+    start_minutes = _hazmat_time_to_minutes(item.start_time)
+    end_minutes = _hazmat_time_to_minutes(item.end_time)
+    if end_minutes <= start_minutes:
+        raise HTTPException(status_code=422, detail="结束时间必须晚于开始时间")
+    item.duration_h = (end_minutes - start_minutes) / 60
+    duration_minutes = end_minutes - start_minutes
+    flow_nl = float(item.flow_nl or 0)
+    req_vol = float(item.req_vol_nm3 or 0)
+    if flow_nl <= 0 and req_vol <= 0:
+        raise HTTPException(status_code=422, detail="流量需求 (NL/min) 与一次实验用气量 (Nm³) 至少填写一项")
+    if flow_nl <= 0:
+        item.flow_nl = (req_vol * 1000) / duration_minutes
+        item.flow_source = "AUTO"
+    elif req_vol <= 0:
+        item.req_vol_nm3 = (flow_nl * duration_minutes) / 1000
+        item.vol_source = "AUTO"
+    item.calc_vol_nm3 = (float(item.flow_nl) * duration_minutes) / 1000
+    if item.vol_source != "AUTO":
+        item.req_vol_nm3 = float(item.req_vol_nm3 or item.calc_vol_nm3)
+
+
+@app.get("/api/v1/hazmat/central-apps")
+def list_central_gas_apps(_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    items = db.scalars(
+        select(CentralGasApplication).order_by(CentralGasApplication.apply_date.desc(), CentralGasApplication.id.desc())
+    ).all()
+    return [central_gas_application_dict(item) for item in items]
+
+
+@app.post("/api/v1/hazmat/central-apps", status_code=status.HTTP_201_CREATED)
+def create_central_gas_app(
+    payload: CentralGasApplicationPayload,
+    user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    item = CentralGasApplication(
+        apply_date=payload.apply_date.strip(),
+        start_time=payload.start_time.strip(),
+        end_time=payload.end_time.strip(),
+        duration_h=0.0,
+        loc_category=payload.loc_category,
+        location=(payload.location or "").strip(),
+        has_fixed_odh=payload.has_fixed_odh if (payload.location or "").strip() else True,
+        equipment=payload.equipment.strip(),
+        gas_type=payload.gas_type,
+        purpose=payload.purpose,
+        flow_nl=payload.flow_nl,
+        flow_source=payload.flow_source,
+        calc_vol_nm3=payload.calc_vol_nm3,
+        req_vol_nm3=payload.req_vol_nm3,
+        vol_source=payload.vol_source,
+        exhaust=(payload.exhaust or "").strip(),
+        applicant=(payload.applicant or "").strip(),
+        phone=(payload.phone or "").strip(),
+        created_by_user_id=user.id,
+    )
+    _apply_central_gas_derivations(item)
+    db.add(item)
+    db.commit()
+    return central_gas_application_dict(item)
+
+
+@app.put("/api/v1/hazmat/central-apps/{app_id}")
+def update_central_gas_app(
+    app_id: int,
+    payload: CentralGasApplicationPayload,
+    user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    item = db.get(CentralGasApplication, app_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="用气申请记录不存在")
+    item.apply_date = payload.apply_date.strip()
+    item.start_time = payload.start_time.strip()
+    item.end_time = payload.end_time.strip()
+    item.loc_category = payload.loc_category
+    item.location = (payload.location or "").strip()
+    item.equipment = payload.equipment.strip()
+    item.gas_type = payload.gas_type
+    item.purpose = payload.purpose
+    item.flow_nl = payload.flow_nl
+    item.flow_source = payload.flow_source
+    item.calc_vol_nm3 = payload.calc_vol_nm3
+    item.req_vol_nm3 = payload.req_vol_nm3
+    item.vol_source = payload.vol_source
+    item.exhaust = (payload.exhaust or "").strip()
+    item.has_fixed_odh = payload.has_fixed_odh if item.location else True
+    item.applicant = (payload.applicant or "").strip()
+    item.phone = (payload.phone or "").strip()
+    _apply_central_gas_derivations(item)
+    db.commit()
+    return central_gas_application_dict(item)
+
+
+@app.delete("/api/v1/hazmat/central-apps/{app_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_central_gas_app(app_id: int, _admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    item = db.get(CentralGasApplication, app_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="用气申请记录不存在")
+    db.delete(item)
+    db.commit()
+
+
+@app.get("/api/v1/hazmat/connected-devices")
+def list_connected_devices(_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    items = db.scalars(select(CentralGasDevice).order_by(CentralGasDevice.id)).all()
+    return [central_gas_device_dict(item) for item in items]
+
+
+@app.post("/api/v1/hazmat/connected-devices", status_code=status.HTTP_201_CREATED)
+def create_connected_device(
+    payload: CentralGasDevicePayload,
+    _user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    item = CentralGasDevice(
+        equipment=payload.equipment.strip(),
+        system_name=payload.system_name.strip(),
+        gas=payload.gas.strip(),
+        access_date=payload.access_date.strip(),
+        flow=payload.flow.strip(),
+        pressure=payload.pressure.strip(),
+    )
+    db.add(item)
+    db.commit()
+    return central_gas_device_dict(item)
+
+
+@app.put("/api/v1/hazmat/connected-devices/{device_id}")
+def update_connected_device(
+    device_id: int,
+    payload: CentralGasDevicePayload,
+    _user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    item = db.get(CentralGasDevice, device_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="接入设备记录不存在")
+    item.equipment = payload.equipment.strip()
+    item.system_name = payload.system_name.strip()
+    item.gas = payload.gas.strip()
+    item.access_date = payload.access_date.strip()
+    item.flow = payload.flow.strip()
+    item.pressure = payload.pressure.strip()
+    db.commit()
+    return central_gas_device_dict(item)
+
+
+@app.delete("/api/v1/hazmat/connected-devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_connected_device(device_id: int, _admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    item = db.get(CentralGasDevice, device_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="接入设备记录不存在")
+    db.delete(item)
+    db.commit()
+
+
+@app.get("/api/v1/hazmat/cylinders")
+def list_bulk_gas_cylinders(_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    items = db.scalars(select(BulkGasCylinder).order_by(BulkGasCylinder.id)).all()
+    return [bulk_gas_cylinder_dict(item) for item in items]
+
+
+@app.post("/api/v1/hazmat/cylinders", status_code=status.HTTP_201_CREATED)
+def create_bulk_gas_cylinder(
+    payload: BulkGasCylinderPayload,
+    _user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    duplicate = db.scalar(select(BulkGasCylinder).where(BulkGasCylinder.code == payload.code.strip()))
+    if duplicate is not None:
+        raise HTTPException(status_code=409, detail="该气瓶一物一码编号已存在")
+    item = BulkGasCylinder(
+        code=payload.code.strip(),
+        gas_type=payload.gas_type,
+        location=payload.location.strip(),
+        space_type=payload.space_type,
+        status=payload.status,
+        safety_check=payload.safety_check.strip(),
+        owner=payload.owner.strip(),
+    )
+    db.add(item)
+    db.commit()
+    return bulk_gas_cylinder_dict(item)
+
+
+@app.patch("/api/v1/hazmat/cylinders/{cylinder_id}/status")
+def update_bulk_gas_cylinder_status(
+    cylinder_id: int,
+    payload: BulkGasCylinderStatusPayload,
+    _user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    item = db.get(BulkGasCylinder, cylinder_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="气瓶记录不存在")
+    item.status = payload.status
+    db.commit()
+    return bulk_gas_cylinder_dict(item)
+
+
+@app.delete("/api/v1/hazmat/cylinders/{cylinder_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_bulk_gas_cylinder(cylinder_id: int, _admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    item = db.get(BulkGasCylinder, cylinder_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="气瓶记录不存在")
+    db.delete(item)
+    db.commit()
+
+
+@app.get("/api/v1/hazmat/cylinder-inout")
+def list_gas_cylinder_inout(_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    items = db.scalars(
+        select(GasCylinderInOutLog).order_by(GasCylinderInOutLog.record_date.desc(), GasCylinderInOutLog.id.desc())
+    ).all()
+    return [gas_cylinder_inout_dict(item) for item in items]
+
+
+@app.post("/api/v1/hazmat/cylinder-inout", status_code=status.HTTP_201_CREATED)
+def create_gas_cylinder_inout(
+    payload: GasCylinderInOutPayload,
+    _user: User = Depends(require_operator_or_admin),
+    db: Session = Depends(get_db),
+):
+    values = [payload.ar_in, payload.he_in, payload.n2_in, payload.ln2_in, payload.ar_out, payload.he_out, payload.n2_out]
+    if all(value is None for value in values):
+        raise HTTPException(status_code=422, detail="请至少填写一项进气或归还数量")
+    item = GasCylinderInOutLog(
+        record_date=payload.record_date.strip(),
+        ar_in=payload.ar_in, he_in=payload.he_in, n2_in=payload.n2_in, ln2_in=payload.ln2_in,
+        ar_out=payload.ar_out, he_out=payload.he_out, n2_out=payload.n2_out,
+    )
+    db.add(item)
+    db.commit()
+    return gas_cylinder_inout_dict(item)
+
+
+@app.delete("/api/v1/hazmat/cylinder-inout/{log_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_gas_cylinder_inout(log_id: int, _admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    item = db.get(GasCylinderInOutLog, log_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="进出气记录不存在")
+    db.delete(item)
+    db.commit()
+
+
+def _hazmat_time_to_minutes(value: str) -> int:
+    try:
+        hour_txt, minute_txt = str(value).strip().split(":")[:2]
+        return int(hour_txt) * 60 + int(minute_txt)
+    except (ValueError, AttributeError):
+        return 0
 
 
 @app.get("/", include_in_schema=False)
